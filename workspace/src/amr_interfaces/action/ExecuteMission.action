@@ -1,0 +1,17 @@
+# 임무 실행 (10회차). 임무 관리자(mission_executor)가 서버, 사람·플릿(12)·에이전트(13)가 클라이언트
+# Goal
+string mission_name              # amr_mission/missions/<이름>.yaml
+string mission_yaml              # 비어 있지 않으면 이 YAML 내용을 임무로 쓴다 (플릿이 즉석에서 만든 임무)
+---
+# Result
+bool success
+int32 completed_steps
+int32 total_steps
+string summary                   # "3/3 완료, 실패 1회, 복구 1회, 발견 1건"
+string findings_json             # 점검 발견 사항 목록 (JSON)
+---
+# Feedback
+int32 step_index
+string step_name
+string state                     # START, SUCCEEDED, FAILED, RETRY, REROUTE, SKIPPED, CHARGE, FINDING, ABORT
+string detail

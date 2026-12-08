@@ -1,0 +1,11 @@
+# 배터리 정책 시험 (10회차). 실행 전에 잔량을 낮춘다:
+#   ros2 param set /battery_sim initial_percent 28.0 && ros2 service call /battery/reset std_srvs/srv/Trigger
+# 필요량 = (목표까지 + 목표에서 도크까지) x 0.005/m + 예상 시간 x 0.0005/s + 예비 0.20
+name: low_battery_test
+dock_place: dock_1
+reserve_battery: 0.20
+consumption_per_m: 0.005
+charge_to: 0.6
+steps:
+  - {name: 동쪽 교차로 이동, type: goto, target: cross_east, on_fail: retry, retries: 1}
+  - {name: 도크 복귀, type: dock, on_fail: abort}

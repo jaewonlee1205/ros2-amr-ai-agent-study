@@ -1,0 +1,14 @@
+# 야간 순찰 (11회차 실무 예제 1). 세 통로를 모두 점검하고 포장대 앞을 확인한 뒤 충전한다.
+name: night_patrol
+dock_place: dock_1
+reserve_battery: 0.20
+consumption_per_m: 0.005
+charge_to: 0.9
+steps:
+  - {name: 앞통로 점검, type: inspect, target: front_mid, point: front_mid, on_fail: skip}
+  - {name: B통로 점검, type: inspect, target: aisle_B_mid, point: aisle_B_mid, on_fail: reroute, retries: 1}
+  - {name: 동쪽 교차로 확인, type: goto, target: cross_east, on_fail: retry, retries: 1}
+  - {name: A통로 점검, type: inspect, target: aisle_A_mid, point: aisle_A_mid, on_fail: reroute, retries: 1}
+  - {name: 포장대 확인, type: goto, target: packing, on_fail: skip}
+  - {name: 대기, type: wait, seconds: 3}
+  - {name: 도크 복귀 충전, type: dock, on_fail: abort}

@@ -1,0 +1,7 @@
+# 짧은 임무 (10회차 첫 실행, 12회차 플릿 시험)
+name: quick_check
+dock_place: dock_1
+steps:
+  - {name: 포장대 이동, type: goto, target: packing, on_fail: retry, retries: 1}
+  - {name: 대기, type: wait, seconds: 2}
+  - {name: 도크 복귀, type: goto, target: dock_1, on_fail: abort}

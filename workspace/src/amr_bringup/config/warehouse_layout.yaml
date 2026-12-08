@@ -1,0 +1,76 @@
+# 물류창고 운영 레이아웃: 장소 별칭, 경로 그래프, 운영 구역 (지도 좌표 = 월드 좌표, 단위 m)
+# 장소 좌표는 places.yaml 이 기준이다. 이 파일은 그 위에 "운영 규칙" 을 얹는다.
+# 현장에서는 이 정보가 관제 DB·WMS 에 있고 로봇·관제는 내려받은 사본을 쓴다.
+#
+# 창고 구조 (warehouse.sdf): 벽 안쪽 x -1~8, y -1~5. 랙 A(y 3.5~4.1), B(y 1.7~2.3), C(y -0.1~0.5), x 2~6
+#   통로 A y 2.3~3.5 (폭 1.2), 통로 B y 0.5~1.7 (폭 1.2), 앞 통로 y -1~-0.1 (폭 0.9), 뒤 통로 y 4.1~5 (폭 0.9)
+#   기둥 (7, 2), 빨간 팔레트 (7.2, 0), 위험물 바닥 표시 (7.3, 4.3) 1.4 m 사각형
+
+aliases:            # 사람이 부르는 이름. 에이전트(13)와 관제 API(12)가 쓴다
+  dock_1: [도크1, 도크 1, 1번 도크, 충전소1, 충전소]
+  dock_2: [도크2, 도크 2, 2번 도크, 충전소2]
+  packing: [포장대, 포장 작업대, 포장]
+  aisle_A_west: [A통로 서쪽, A통로 입구]
+  aisle_A_mid: [A통로, A 통로, A통로 가운데]
+  aisle_A_east: [A통로 동쪽, A통로 출구]
+  aisle_B_west: [B통로 서쪽, B통로 입구]
+  aisle_B_mid: [B통로, B 통로, B통로 가운데]
+  aisle_B_east: [B통로 동쪽, B통로 출구]
+  front_mid: [앞통로, 앞 통로]
+  cross_east: [동쪽 교차로, 교차로]
+  storage_2f: [2층 보관소, 2층]
+
+extra_places:       # places.yaml 에 없는 장소 (가상 2층. 12회차 엘리베이터 실습용, 모의 로봇만 감)
+  lift_1f:    {x: 0.4, y: 4.55, yaw_deg: 90,  floor: 1F, desc: 엘리베이터 1층 승강장 (가상)}
+  lift_2f:    {x: 0.4, y: 4.55, yaw_deg: 270, floor: 2F, desc: 엘리베이터 2층 승강장 (가상)}
+  storage_2f: {x: 3.0, y: 4.55, yaw_deg: 0,   floor: 2F, desc: 2층 보관소 (가상)}
+
+graph:              # 경로 그래프. 노드 = 장소 + 아래 교차점
+  nodes:
+    w_front:  {x: 1.4, y: -0.55}
+    w_back:   {x: 1.4, y: 4.55}
+    back_mid: {x: 4.0, y: 4.55}
+    e_front:  {x: 6.4, y: -0.55}
+    e_mid:    {x: 6.5, y: 2.0}
+  edges:            # [a, b, 구역]  구역이 있으면 지나가기 전에 예약이 필요하다 (12회차). 모든 간선은 양방향
+    - [dock_1, w_front, ""]
+    - [dock_1, dock_2, ""]
+    - [dock_2, aisle_B_west, ""]
+    - [w_front, aisle_B_west, ""]
+    - [aisle_B_west, aisle_A_west, ""]
+    - [aisle_A_west, packing, ""]
+    - [aisle_A_west, w_back, ""]
+    - [w_front, front_mid, front]
+    - [front_mid, e_front, front]
+    - [e_front, aisle_B_east, ""]
+    - [aisle_B_west, aisle_B_mid, aisle_B]
+    - [aisle_B_mid, aisle_B_east, aisle_B]
+    - [aisle_A_west, aisle_A_mid, aisle_A]
+    - [aisle_A_mid, aisle_A_east, aisle_A]
+    - [aisle_B_east, cross_east, ""]
+    - [aisle_B_east, e_mid, east]
+    - [e_mid, aisle_A_east, east]
+    - [w_back, back_mid, back]
+    - [w_back, lift_1f, ""]
+    - [lift_1f, lift_2f, lift]       # 엘리베이터 승강 (층 이동)
+    - [lift_2f, storage_2f, ""]
+
+zones:              # 공유 구역. capacity = 동시에 들어갈 수 있는 로봇 수 (12회차 예약)
+  aisle_A: {capacity: 1, polygon: [[2.0, 2.3], [6.0, 2.3], [6.0, 3.5], [2.0, 3.5]]}
+  aisle_B: {capacity: 1, polygon: [[2.0, 0.5], [6.0, 0.5], [6.0, 1.7], [2.0, 1.7]]}
+  front:   {capacity: 1, polygon: [[2.0, -1.0], [6.0, -1.0], [6.0, -0.1], [2.0, -0.1]]}
+  back:    {capacity: 1, polygon: [[2.0, 4.1], [6.0, 4.1], [6.0, 5.0], [2.0, 5.0]]}
+  east:    {capacity: 1, polygon: [[6.2, 1.6], [8.0, 1.6], [8.0, 2.4], [6.2, 2.4]]}   # 랙 B 동쪽 끝과 기둥 사이 연결로
+  lift:    {capacity: 1, polygon: [[0.0, 4.2], [0.8, 4.2], [0.8, 5.0], [0.0, 5.0]]}
+
+keepout_zones:      # 출입 금지 (Nav2 Keepout Filter 마스크로 변환, 10회차)
+  hazard: {polygon: [[6.6, 3.6], [8.0, 3.6], [8.0, 5.0], [6.6, 5.0]], reason: 위험물 보관 구역}
+
+speed_zones:        # 감속 구역 (Nav2 Speed Filter 마스크로 변환). limit = 최고 속도 비율 (%)
+  packing_area: {polygon: [[-1.0, 2.2], [1.0, 2.2], [1.0, 3.8], [-1.0, 3.8]], limit: 40, reason: 작업자 구역}
+  front_aisle:  {polygon: [[2.0, -1.0], [6.0, -1.0], [6.0, -0.1], [2.0, -0.1]], limit: 60, reason: 폭 0.9 m 좁은 통로}
+
+inspection_points:  # 통로 점검 지점 (10, 11회차). 통로 폭을 재서 적치물을 찾는다
+  aisle_A_mid: {place: aisle_A_mid, expected_width: 1.2, min_width: 0.8}
+  aisle_B_mid: {place: aisle_B_mid, expected_width: 1.2, min_width: 0.8}
+  front_mid:   {place: front_mid,   expected_width: 0.9, min_width: 0.65}

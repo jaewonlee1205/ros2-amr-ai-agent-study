@@ -10,6 +10,7 @@
 #   bash tools/system_check.sh s07      ~7회차 (Nav2 설정, 장소, 위치 추정 오차. Nav2 실행 중이면 상태도 점검)
 #   bash tools/system_check.sh s08      ~8회차 (C++ A* 라이브러리·플러그인, 오프라인 계획 시험)
 #   bash tools/system_check.sh s09      ~9회차 (벤치마크 기록, 튜닝 설정, 장애 기록 도구)
+#   bash tools/system_check.sh s10      ~10회차 (레이아웃, 금지·감속 마스크, 임무 실행기)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -312,8 +313,28 @@ check_s09() {
   fi
 }
 
+# ---------------------------------------------------------------- 10회차
+check_s10() {
+  echo "[s10] Task Planning 과 임무 관리"
+  ros2 interface show amr_interfaces/action/ExecuteMission >/dev/null 2>&1 && ok "액션 ExecuteMission" \
+    || ng "ExecuteMission 액션 없음" "amr_interfaces 에 action/ExecuteMission.action 추가 후 빌드"
+  has_exe amr_mission mission_executor && ok "실행 파일 mission_executor" || ng "mission_executor 없음" "amr_mission/setup.py 확인"
+  has_exe amr_nav zone_mask && ok "실행 파일 zone_mask" || ng "zone_mask 없음" "amr_nav/setup.py 확인"
+  run_pytest amr_mission
+  local f
+  for f in config/warehouse_layout.yaml config/nav2_params_filters.yaml launch/costmap_filters.launch.py; do
+    [ -f "$(share amr_bringup)/$f" ] && ok "amr_bringup/$f" || ng "amr_bringup/$f 없음" "파일 복사 후 빌드"
+  done
+  [ -f "$(share amr_mission)/missions/aisle_patrol.yaml" ] && ok "임무 파일 설치 (share/amr_mission/missions)" \
+    || ng "임무 파일 설치 안 됨" "amr_mission/setup.py 의 data_files 에 missions 추가"
+  [ -f "$HOME/maps/keepout_mask.yaml" ] && ok "금지·감속 마스크 ~/maps/keepout_mask.yaml" \
+    || ng "마스크 없음" "ros2 run amr_nav zone_mask --map ~/maps/warehouse.yaml --out ~/maps"
+  [ -f "$HOME/results/mission_events.csv" ] && ok "임무 이벤트 기록 ~/results/mission_events.csv" \
+    || ng "임무 이벤트 기록 없음" "실습 10 의 임무 실행"
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09)
+STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

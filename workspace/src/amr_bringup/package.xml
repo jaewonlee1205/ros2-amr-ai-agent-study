@@ -16,7 +16,7 @@
   <exec_depend>rviz2</exec_depend>
   <exec_depend>amr_sensors_cpp</exec_depend>
   <exec_depend>amr_perception</exec_depend>
-  <exec_depend>amr_mission</exec_depend>
+  <!-- amr_mission 은 amr_nav 를 쓰므로 여기서 의존하면 순환이 된다 (10회차). 같은 작업 공간에서 함께 빌드한다 -->
   <exec_depend>nav2_bringup</exec_depend>
   <exec_depend>slam_toolbox</exec_depend>
 

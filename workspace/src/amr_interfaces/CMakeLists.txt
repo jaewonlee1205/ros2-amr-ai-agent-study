@@ -11,6 +11,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/SemanticObject.msg"
   "msg/SemanticObjectArray.msg"
   "action/Charge.action"
+  "action/ExecuteMission.action"
   DEPENDENCIES std_msgs geometry_msgs
 )
 

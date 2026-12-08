@@ -2,6 +2,7 @@
 
 7회차: 시뮬레이션 + Nav2 (+ 배터리) + RViz
 9회차: monitors (센서 상태·위치 추정 감시)
+10회차: filters (출입 금지·감속 구역), mission (임무 실행기)
 ros2 launch amr_bringup amr_system.launch.py
 ros2 launch amr_bringup amr_system.launch.py camera:=none gui:=false rviz:=true
 
@@ -16,6 +17,9 @@ ros2 launch amr_bringup amr_system.launch.py camera:=none gui:=false rviz:=true
   battery  true|false     배터리 시뮬레이터·감시
   rviz     true|false
   monitors true|false     센서 상태 감시(sensor_health) + 위치 추정 감시(loc_monitor) (9회차)
+  filters  true|false     금지·감속 마스크 서버 (10회차. params 를 nav2_params_filters.yaml 로 함께 바꾼다)
+  mask_dir 마스크 폴더       기본 ~/maps
+  mission  true|false     임무 실행기 mission_executor (10회차)
 """
 import os
 
@@ -49,6 +53,9 @@ def generate_launch_description():
         DeclareLaunchArgument('battery', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
         DeclareLaunchArgument('monitors', default_value='false'),
+        DeclareLaunchArgument('filters', default_value='false'),
+        DeclareLaunchArgument('mask_dir', default_value=os.path.expanduser('~/maps')),
+        DeclareLaunchArgument('mission', default_value='false'),
 
         include(os.path.join(bringup, 'launch', 'warehouse_sim.launch.py'),
                 {'gui': lc('gui'), 'camera': lc('camera')}, lc('sim')),
@@ -56,6 +63,10 @@ def generate_launch_description():
                 {'map': lc('map'), 'params_file': lc('params'), 'use_sim_time': 'true', 'slam': lc('slam'),
                  'autostart': 'true', 'use_composition': 'False'}, lc('nav')),
         include(os.path.join(mission, 'launch', 'battery.launch.py'), {'use_sim_time': 'true'}, lc('battery')),
+        include(os.path.join(bringup, 'launch', 'costmap_filters.launch.py'), {'mask_dir': lc('mask_dir')},
+                lc('filters')),
+        Node(package='amr_mission', executable='mission_executor', name='mission_executor', output='screen',
+             parameters=[{'use_sim_time': True}], condition=IfCondition(lc('mission'))),
         Node(package='amr_safety', executable='sensor_health', name='sensor_health', output='log',
              parameters=[{'use_sim_time': True,
                           'config_file': os.path.join(bringup, 'config', 'sensor_health.yaml')}],

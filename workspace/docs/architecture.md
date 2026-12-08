@@ -6,14 +6,14 @@
 |---|---|---|---|
 | L6 AI Agent | `amr_agent` | 자연어 지시 → 도구 호출, 안전 계층, 평가 세트, 인식-플릿 연동 | [ ] 13, [ ] 14 |
 | L5 Fleet | `amr_fleet` | 작업 할당, 공유 구역 예약, 교착 탐지, 엘리베이터, 관제 API | [ ] 12, [ ] 14 |
-| L4 Mission | `amr_mission` | 배터리·충전, 임무 상태 기계, 통로 점검, 실패 복구 | [x] 02, [ ] 10, [ ] 11 |
-| L3 Navigation | `amr_nav`, `amr_nav_cpp` | Nav2 목표·경유점, 위치 추정 감시, A* 플러그인, 벤치마크, 경로 그래프 | [x] 07, [x] 08, [x] 09, [ ] 10 |
+| L4 Mission | `amr_mission` | 배터리·충전, 임무 상태 기계, 통로 점검, 실패 복구 | [x] 02, [x] 10, [ ] 11 |
+| L3 Navigation | `amr_nav`, `amr_nav_cpp` | Nav2 목표·경유점, 위치 추정 감시, A* 플러그인, 벤치마크, 경로 그래프 | [x] 07, [x] 08, [x] 09, [x] 10 |
 | L2 Map & Perception | `amr_sensors_cpp`, `amr_perception` | 스캔 처리, 색상 검출, TF, 지도, 시맨틱 지도·변화 감지 | [x] 03, [x] 04, [x] 05, [x] 06 |
-| L1 Simulation | `amr_bringup` | 시뮬레이션 실행, 창고 월드, 로봇 1~2대, Nav2 설정, 레이아웃 | [x] 03, [x] 06, [x] 07, [ ] 10, [ ] 12 |
+| L1 Simulation | `amr_bringup` | 시뮬레이션 실행, 창고 월드, 로봇 1~2대, Nav2 설정, 레이아웃 | [x] 03, [x] 06, [x] 07, [x] 10, [ ] 12 |
 | 안전·감시 | `amr_safety` | 속도 명령 가드, 센서 상태 감시, 스캔 품질 | [x] 02, [x] 03 |
-| 공통 계약 | `amr_interfaces` | 메시지·서비스·액션 정의 | [x] 02, [x] 03, [x] 05, [ ] 10, [ ] 12, [ ] 13 |
+| 공통 계약 | `amr_interfaces` | 메시지·서비스·액션 정의 | [x] 02, [x] 03, [x] 05, [x] 10, [ ] 12, [ ] 13 |
 | 평가 | `amr_eval` | KPI 측정 (지도, 위치 추정, 드리프트, 임무, 리포트) | [x] 04, [x] 06, [x] 07, [x] 09, [ ] 11, [ ] 14 |
-| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [x] 07, [x] 08, [x] 09, [ ] 10, [ ] 11, [ ] 12, [ ] 13, [ ] 14 |
+| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [x] 07, [x] 08, [x] 09, [x] 10, [ ] 11, [ ] 12, [ ] 13, [ ] 14 |
 
 ## 인터페이스 계약 (누적)
 
@@ -36,3 +36,7 @@
 | `navigate_to_pose`, `navigate_through_poses` (`nav2_msgs/action`) | 액션 | 07 | amr_nav, 임무(10), Fleet(12) → Nav2 |
 | `localization/status` (`String`), `localization_ok` (`Bool`) | 토픽 | 07 | loc_monitor → 임무 관리자(10) |
 | `amr_nav_cpp::AStarPlanner` (`nav2_core::GlobalPlanner`) | 플러그인 | 08 | planner_server ← nav2_params_astar.yaml |
+| `warehouse_layout.yaml` (별칭, 경로 그래프, 구역) | 파일 | 10 | route_core → 임무(10), Fleet(12), 에이전트(13), 마스크(10) |
+| `keepout_filter_info`, `speed_filter_info`, `speed_limit` | 토픽 | 10 | costmap_filters → Nav2 코스트맵·컨트롤러 |
+| `execute_mission` (`amr_interfaces/action/ExecuteMission`) | 액션 | 10 | 사람·Fleet → mission_executor |
+| `mission/events` (`String` JSON), `mission_events.csv` | 토픽, 파일 | 10 | mission_executor → 리포트(11), KPI(14) |

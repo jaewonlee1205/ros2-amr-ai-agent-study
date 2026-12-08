@@ -12,6 +12,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/missions', glob('missions/*.yaml')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -25,6 +26,7 @@ setup(
             'battery_sim = amr_mission.battery_sim:main',
             'battery_monitor = amr_mission.battery_monitor:main',
             'charge_client = amr_mission.charge_client:main',
+            'mission_executor = amr_mission.mission_executor:main',
         ],
     },
 )

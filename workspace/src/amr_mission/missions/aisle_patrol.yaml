@@ -1,0 +1,11 @@
+# 통로 순찰 점검 (10회차 기본 임무). 통로 B -> A 를 점검하고 도크로 돌아온다.
+# on_fail: retry(다시 시도) | reroute(막힌 간선을 피해 다시 계획) | skip(건너뛰고 보고) | abort(중단)
+name: aisle_patrol
+dock_place: dock_1
+reserve_battery: 0.20
+consumption_per_m: 0.005
+charge_to: 0.9
+steps:
+  - {name: B통로 점검, type: inspect, target: aisle_B_mid, point: aisle_B_mid, on_fail: reroute, retries: 1}
+  - {name: A통로 점검, type: inspect, target: aisle_A_mid, point: aisle_A_mid, on_fail: reroute, retries: 1}
+  - {name: 도크 복귀, type: dock, on_fail: abort}
