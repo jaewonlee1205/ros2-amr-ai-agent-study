@@ -1,0 +1,16 @@
+# 물류창고의 장소 정의 (지도 좌표계 = 월드 좌표계, 단위 m, 도)
+# 로봇 1 이 도크 1 (0, 0) 에서 SLAM 을 시작했으므로 지도 좌표와 월드 좌표가 같다.
+# 7회차 실습 7-5 에서 각 장소에 실제로 갈 수 있는지 확인한다 (장소 검증).
+frame_id: map
+places:
+  dock_1:        {x: 0.0, y: 0.0, yaw_deg: 0,   desc: 충전 도크 1}
+  dock_2:        {x: 0.0, y: 1.2, yaw_deg: 0,   desc: 충전 도크 2}
+  packing:       {x: 0.5, y: 3.0, yaw_deg: 180, desc: 포장 작업대 앞}
+  aisle_A_west:  {x: 1.4, y: 2.9, yaw_deg: 0,   desc: 통로 A 서쪽 입구}
+  aisle_A_mid:   {x: 4.0, y: 2.9, yaw_deg: 0,   desc: 통로 A 가운데 (점검 지점)}
+  aisle_A_east:  {x: 6.6, y: 2.9, yaw_deg: 180, desc: 통로 A 동쪽 입구}
+  aisle_B_west:  {x: 1.4, y: 1.1, yaw_deg: 0,   desc: 통로 B 서쪽 입구}
+  aisle_B_mid:   {x: 4.0, y: 1.1, yaw_deg: 0,   desc: 통로 B 가운데 (점검 지점)}
+  aisle_B_east:  {x: 6.6, y: 1.1, yaw_deg: 180, desc: 통로 B 동쪽 입구}
+  front_mid:     {x: 4.0, y: -0.55, yaw_deg: 0, desc: 앞 통로 가운데 (폭 0.9 m)}
+  cross_east:    {x: 7.0, y: 1.0, yaw_deg: 270, desc: 동쪽 교차 구역}

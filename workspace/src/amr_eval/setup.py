@@ -22,6 +22,7 @@ setup(
             'map_stats = amr_eval.map_stats:main',
             'map_iou = amr_eval.map_iou:main',
             'gt_from_sdf = amr_eval.gt_from_sdf:main',
+            'loc_error = amr_eval.loc_error:main',
             'map_defects = amr_eval.map_defects:main',
             'odom_drift = amr_eval.odom_drift:main',
         ],

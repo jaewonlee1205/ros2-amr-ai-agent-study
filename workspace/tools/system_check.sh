@@ -7,6 +7,7 @@
 #   bash tools/system_check.sh s04      ~4회차 (KPI 도구, SLAM 지도, 지도 IoU 기록)
 #   bash tools/system_check.sh s05      ~5회차 (시맨틱 지도)
 #   bash tools/system_check.sh s06      ~6회차 (창고 월드, 창고 지도)
+#   bash tools/system_check.sh s07      ~7회차 (Nav2 설정, 장소, 위치 추정 오차. Nav2 실행 중이면 상태도 점검)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -231,8 +232,39 @@ check_s06() {
   fi
 }
 
+# ---------------------------------------------------------------- 7회차
+check_s07() {
+  echo "[s07] Nav2 자율주행과 위치 추정 평가"
+  has_pkg amr_nav && ok "패키지 amr_nav" || { ng "amr_nav 없음" "cb (빌드) 후 source"; return; }
+  local exe f
+  for exe in goto patrol check_places; do
+    has_exe amr_nav "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_nav/setup.py 의 entry_points 확인"
+  done
+  has_exe amr_eval loc_error && ok "실행 파일 loc_error" || ng "loc_error 없음" "amr_eval/setup.py 의 entry_points 확인"
+  has_exe amr_nav loc_monitor && ok "실행 파일 loc_monitor" || ng "loc_monitor 없음" "amr_nav/setup.py 의 entry_points 확인"
+  run_pytest amr_nav
+  for f in config/nav2_params.yaml config/places.yaml launch/amr_system.launch.py; do
+    [ -f "$(share amr_bringup)/$f" ] && ok "amr_bringup/$f" || ng "amr_bringup/$f 없음" "파일 작성 후 빌드"
+  done
+  if [ -f "$HOME/maps/warehouse.yaml" ]; then
+    ros2 run amr_nav check_places --map "$HOME/maps/warehouse.yaml" >/tmp/sc_places.log 2>&1 \
+      && ok "장소 검증 통과 (지도 밖·장애물 칸·여유 0.30 m 미만 없음)" || ng "장소 검증 실패" "cat /tmp/sc_places.log 후 places.yaml 수정"
+  fi
+  if [ -f "$HOME/results/kpi_localization.csv" ]; then
+    ok "KPI 기록 ~/results/kpi_localization.csv (마지막 평균 오차 $(csv_last "$HOME/results/kpi_localization.csv" mean_err_m) m)"
+  else
+    ng "위치 추정 오차 기록 없음" "실습 7-8 의 loc_error 실행 후 Ctrl+C"
+  fi
+  if has_node /bt_navigator; then
+    bash "$WS/tools/nav2_check.sh" >/tmp/sc_nav2.log 2>&1 && ok "Nav2 실행 상태 (tools/nav2_check.sh)" \
+      || ng "Nav2 실행 상태 이상" "bash ~/amr_ws/tools/nav2_check.sh"
+  else
+    info "Nav2 미실행: 실행 상태 점검 생략"
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06)
+STAGES=(s01 s02 s03 s04 s05 s06 s07)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2
