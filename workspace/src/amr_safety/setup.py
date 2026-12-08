@@ -20,6 +20,9 @@ setup(
     entry_points={
         'console_scripts': [
             'cmd_vel_guard = amr_safety.cmd_vel_guard:main',
+            'sensor_health = amr_safety.sensor_health:main',
+            'scan_inspect = amr_safety.scan_inspect:main',
+            'imu_check = amr_safety.imu_check:main',
         ],
     },
 )

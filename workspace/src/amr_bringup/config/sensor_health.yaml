@@ -1,0 +1,21 @@
+# 센서 상태 감시 설정 (amr_safety sensor_health).
+# expected_hz 는 먼저 ros2 topic hz <토픽> 으로 잰 값을 넣는다. 시뮬레이션과 실제 센서의 주기는 다르다
+# (TurtleBot3 LDS 5 Hz, 산업용 2D LiDAR 15~25 Hz). 토픽은 상대 이름: 네임스페이스를 주면 그 아래를 감시한다.
+topics:
+  lidar:
+    topic: scan
+    type: scan
+    expected_hz: 5.0
+    max_age: 1.0
+    max_latency: 0.3
+    min_valid_ratio: 0.3        # 유효 점이 30% 미만이면 경고 (넓은 공간, 센서 오염, 가림)
+  imu:
+    topic: imu
+    type: imu
+    expected_hz: 200.0
+    max_age: 0.5
+  odom:
+    topic: odom
+    type: odom
+    expected_hz: 20.0
+    max_age: 0.5

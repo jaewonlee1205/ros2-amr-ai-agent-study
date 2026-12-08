@@ -3,6 +3,7 @@
 #
 #   bash tools/system_check.sh s01      1회차 점검 (환경)
 #   bash tools/system_check.sh s02      1~2회차 점검 (환경 + 인터페이스·배터리 노드)
+#   bash tools/system_check.sh s03      1~3회차 점검 (시뮬레이터가 실행 중이어야 함)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -94,8 +95,56 @@ check_s02() {
   run_pytest amr_safety
 }
 
+# ---------------------------------------------------------------- 3회차
+check_s03() {
+  echo "[s03] 센서 처리와 TF (시뮬레이터 실행 중이어야 함)"
+  if [ "$TARGET" != "s03" ]; then
+    local p
+    for p in amr_sensors_cpp amr_perception amr_bringup; do
+      has_pkg "$p" && ok "패키지 $p" || ng "$p 없음" "cb (빌드) 후 source"
+    done
+    for exe in sensor_health scan_inspect imu_check; do
+      has_exe amr_safety "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_safety/setup.py 의 entry_points 확인"
+    done
+    info "실행 중 점검(센서 토픽, TF)은 s03 단독 점검에서만 한다"
+    return
+  fi
+  local exe
+  for exe in sensor_health scan_inspect imu_check; do
+    has_exe amr_safety "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_safety/setup.py 의 entry_points 확인"
+  done
+  [ -f "$WS/tools/sim_ctl.sh" ] && ok "tools/sim_ctl.sh (시뮬레이션 상황 주입)" || ng "tools/sim_ctl.sh 없음" "참조 소스에서 복사"
+  local p
+  for p in amr_sensors_cpp amr_perception amr_bringup; do
+    has_pkg "$p" && ok "패키지 $p" || ng "$p 없음" "cb (빌드) 후 source"
+  done
+  ros2 interface show amr_interfaces/msg/ColorTarget >/dev/null 2>&1 && ok "메시지 ColorTarget" \
+    || ng "ColorTarget 메시지 없음" "amr_interfaces 에 msg/ColorTarget.msg 추가 후 빌드"
+  if ! has_topic /clock; then
+    ng "시뮬레이터가 실행 중이 아님 (/clock 없음)" "T1 에서 ros2 launch amr_bringup tb3_sim.launch.py"
+    return
+  fi
+  local t
+  for t in /scan /odom /imu /camera/image_raw /tf; do
+    recv_once "$t" 15 && ok "센서 토픽 $t 수신" || ng "$t 수신 안 됨" "브리지(parameter_bridge) 실행 확인, 3회차 문제 해결 표"
+  done
+  timeout 15 ros2 run tf2_ros tf2_echo odom base_scan 2>/dev/null | grep -q "Translation" \
+    && ok "TF odom -> base_scan" || ng "TF odom -> base_scan 없음" "robot_state_publisher 실행 확인"
+  if has_node /scan_monitor; then
+    recv_once /front_distance 10 && ok "scan_monitor -> /front_distance" || ng "/front_distance 없음" "scan_monitor 로그 확인"
+  else
+    ng "scan_monitor 노드 없음" "ros2 launch amr_bringup sensors_check.launch.py"
+  fi
+  has_node /color_detector && ok "color_detector 노드" || ng "color_detector 노드 없음" "ros2 launch amr_bringup sensors_check.launch.py"
+  if has_node /sensor_health; then
+    recv_once /diagnostics 5 && ok "sensor_health -> /diagnostics" || ng "/diagnostics 없음" "sensor_health 로그 확인"
+  else
+    info "sensor_health 미실행 (실습 3-13 센서 상태 감시에서 실행)"
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02)
+STAGES=(s01 s02 s03)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2
