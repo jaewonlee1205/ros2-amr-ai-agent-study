@@ -1,0 +1,6 @@
+# 작업 취소. 12회차
+string task_id
+string reason
+---
+bool success
+string message

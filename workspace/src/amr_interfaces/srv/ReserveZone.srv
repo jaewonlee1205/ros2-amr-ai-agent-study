@@ -1,0 +1,8 @@
+# 공유 구역 예약·해제. 12회차
+string zone
+string robot_id
+bool release                     # true 면 해제
+---
+bool granted
+int32 queue_position             # 대기 순번 (0 이면 점유 중)
+string holder                    # 지금 점유한 로봇

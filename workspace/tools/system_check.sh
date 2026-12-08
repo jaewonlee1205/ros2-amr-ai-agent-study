@@ -12,6 +12,7 @@
 #   bash tools/system_check.sh s09      ~9회차 (벤치마크 기록, 튜닝 설정, 장애 기록 도구)
 #   bash tools/system_check.sh s10      ~10회차 (레이아웃, 금지·감속 마스크, 임무 실행기)
 #   bash tools/system_check.sh s11      ~11회차 (실무 예제 1 리포트, 태그 M1)
+#   bash tools/system_check.sh s12      ~12회차 (Fleet Manager, 관제 API)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -348,8 +349,28 @@ check_s11() {
   git -C "$WS" rev-parse -q --verify refs/tags/M1 >/dev/null && ok "git 태그 M1" || ng "git 태그 M1 없음" "git tag M1"
 }
 
+# ---------------------------------------------------------------- 12회차
+check_s12() {
+  echo "[s12] 경량 Fleet Manager"
+  local m exe
+  for m in msg/RobotStatus msg/FleetState srv/SubmitTask srv/ReserveZone; do
+    ros2 interface show "amr_interfaces/$m" >/dev/null 2>&1 && ok "인터페이스 $m" || ng "$m 없음" "amr_interfaces 에 추가 후 빌드"
+  done
+  has_pkg amr_fleet && ok "패키지 amr_fleet" || { ng "amr_fleet 없음" "cb (빌드) 후 source"; return; }
+  for exe in fleet_manager fleet_api vda5050_demo; do
+    has_exe amr_fleet "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_fleet/setup.py 확인"
+  done
+  python3 -c "import fastapi, uvicorn" 2>/dev/null && ok "FastAPI, uvicorn" || ng "FastAPI 없음" "sudo apt install python3-fastapi python3-uvicorn"
+  run_pytest amr_fleet
+  [ -f "$(share amr_bringup)/launch/fleet_sim.launch.py" ] && ok "amr_bringup/launch/fleet_sim.launch.py" || ng "fleet_sim.launch.py 없음" "파일 복사 후 빌드"
+  [ -f "$HOME/results/fleet_events.csv" ] && ok "플릿 이벤트 기록 ~/results/fleet_events.csv" || ng "플릿 이벤트 기록 없음" "fleet_manager 실행"
+  if has_node /fleet_manager; then
+    recv_once /fleet/state_json 5 && ok "/fleet/state_json 수신" || ng "/fleet/state_json 없음" "fleet_manager 로그 확인"
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11)
+STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

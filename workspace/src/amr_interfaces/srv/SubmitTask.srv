@@ -1,0 +1,10 @@
+# 작업 제출. 12회차
+string type                      # goto, inspect, patrol, charge
+string[] targets
+int32 priority
+string robot_id                  # 비우면 Fleet Manager 가 자동 할당
+string requested_by
+---
+bool accepted
+string task_id
+string message

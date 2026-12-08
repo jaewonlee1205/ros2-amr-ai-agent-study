@@ -1,0 +1,45 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Enabled: true
+    Name: Grid
+    Reference Frame: <Fixed Frame>
+  - Class: rviz_default_plugins/Map
+    Enabled: true
+    Name: Map
+    Topic:
+      Durability Policy: Transient Local
+      Reliability Policy: Reliable
+      Value: /robot1/map
+  - Class: rviz_default_plugins/MarkerArray
+    Enabled: true
+    Name: Fleet
+    Topic:
+      Value: /fleet/markers
+  - Class: rviz_default_plugins/Path
+    Enabled: true
+    Name: robot1 plan
+    Topic:
+      Value: /robot1/plan
+    Color: 25; 100; 230
+  - Class: rviz_default_plugins/Path
+    Enabled: true
+    Name: robot2 plan
+    Topic:
+      Value: /robot2/plan
+    Color: 230; 120; 20
+  Global Options:
+    Fixed Frame: map
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 70
+      X: 3.5
+      Y: 2.0
