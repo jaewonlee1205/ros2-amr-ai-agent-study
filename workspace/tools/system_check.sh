@@ -13,6 +13,7 @@
 #   bash tools/system_check.sh s10      ~10회차 (레이아웃, 금지·감속 마스크, 임무 실행기)
 #   bash tools/system_check.sh s11      ~11회차 (실무 예제 1 리포트, 태그 M1)
 #   bash tools/system_check.sh s12      ~12회차 (Fleet Manager, 관제 API)
+#   bash tools/system_check.sh s13      ~13회차 (AI Agent, 평가 세트)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -369,8 +370,26 @@ check_s12() {
   fi
 }
 
+# ---------------------------------------------------------------- 13회차
+check_s13() {
+  echo "[s13] LLM AI Agent"
+  ros2 interface show amr_interfaces/srv/AgentCommand >/dev/null 2>&1 && ok "서비스 AgentCommand" || ng "AgentCommand 없음" "amr_interfaces 에 추가 후 빌드"
+  has_pkg amr_agent && ok "패키지 amr_agent" || { ng "amr_agent 없음" "cb (빌드) 후 source"; return; }
+  local exe
+  for exe in agent_cli agent_node agent_eval; do
+    has_exe amr_agent "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_agent/setup.py 확인"
+  done
+  [ -f "$(share amr_agent)/eval/instructions.yaml" ] && ok "평가 세트 설치 (share/amr_agent/eval)" || ng "평가 세트 설치 안 됨" "setup.py data_files 확인"
+  run_pytest amr_agent
+  if [ -f "$HOME/results/agent_eval_mock.csv" ]; then
+    ok "평가 기록 ~/results/agent_eval_mock.csv"
+  else
+    ng "에이전트 평가 기록 없음" "ros2 run amr_agent agent_eval --llm mock"
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12)
+STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

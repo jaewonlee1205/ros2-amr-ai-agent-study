@@ -1,0 +1,8 @@
+# 작업자 자연어 지시 -> AI Agent. 13회차
+string text                      # 작업자 지시
+bool confirm                     # 확인이 필요한 작업을 '승인' 으로 다시 보낼 때 true
+---
+string reply                     # 에이전트 답변
+bool executed                    # 실제로 플릿에 반영된 작업이 있는가
+bool needs_confirmation          # 확인 필요 (confirm=true 로 다시 요청)
+string trace_json                # 도구 호출·안전 판단·걸린 시간 기록

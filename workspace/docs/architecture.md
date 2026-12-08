@@ -4,16 +4,16 @@
 
 | 계층 | 패키지 | 역할 | 진행 |
 |---|---|---|---|
-| L6 AI Agent | `amr_agent` | 자연어 지시 → 도구 호출, 안전 계층, 평가 세트, 인식-플릿 연동 | [ ] 13, [ ] 14 |
+| L6 AI Agent | `amr_agent` | 자연어 지시 → 도구 호출, 안전 계층, 평가 세트, 인식-플릿 연동 | [x] 13, [ ] 14 |
 | L5 Fleet | `amr_fleet` | 작업 할당, 공유 구역 예약, 교착 탐지, 엘리베이터, 관제 API | [x] 12, [ ] 14 |
 | L4 Mission | `amr_mission` | 배터리·충전, 임무 상태 기계, 통로 점검, 실패 복구 | [x] 02, [x] 10, [x] 11 |
 | L3 Navigation | `amr_nav`, `amr_nav_cpp` | Nav2 목표·경유점, 위치 추정 감시, A* 플러그인, 벤치마크, 경로 그래프 | [x] 07, [x] 08, [x] 09, [x] 10 |
 | L2 Map & Perception | `amr_sensors_cpp`, `amr_perception` | 스캔 처리, 색상 검출, TF, 지도, 시맨틱 지도·변화 감지 | [x] 03, [x] 04, [x] 05, [x] 06 |
 | L1 Simulation | `amr_bringup` | 시뮬레이션 실행, 창고 월드, 로봇 1~2대, Nav2 설정, 레이아웃 | [x] 03, [x] 06, [x] 07, [x] 10, [x] 12 |
 | 안전·감시 | `amr_safety` | 속도 명령 가드, 센서 상태 감시, 스캔 품질 | [x] 02, [x] 03 |
-| 공통 계약 | `amr_interfaces` | 메시지·서비스·액션 정의 | [x] 02, [x] 03, [x] 05, [x] 10, [x] 12, [ ] 13 |
+| 공통 계약 | `amr_interfaces` | 메시지·서비스·액션 정의 | [x] 02, [x] 03, [x] 05, [x] 10, [x] 12, [x] 13 |
 | 평가 | `amr_eval` | KPI 측정 (지도, 위치 추정, 드리프트, 임무, 리포트) | [x] 04, [x] 06, [x] 07, [x] 09, [x] 11, [ ] 14 |
-| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [x] 07, [x] 08, [x] 09, [x] 10, [x] 11, [x] 12, [ ] 13, [ ] 14 |
+| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [x] 07, [x] 08, [x] 09, [x] 10, [x] 11, [x] 12, [x] 13, [ ] 14 |
 
 ## 인터페이스 계약 (누적)
 
@@ -43,3 +43,4 @@
 | `/fleet/submit_task`, `/fleet/cancel_task`, `/fleet/reserve_zone` | 서비스 | 12 | 관제 API·에이전트 → fleet_manager |
 | `/fleet/state` (`FleetState`), `/fleet/state_json`, `/fleet/events`, `/fleet/inject` | 토픽 | 12 | fleet_manager ↔ 관제 API, 에이전트, event_bridge |
 | 관제 REST API (`http://localhost:8080`) | HTTP | 12 | fleet_api → 대시보드, 에이전트(13), E2E(14) |
+| `/agent/command` (`amr_interfaces/srv/AgentCommand`) | 서비스 | 13 | 작업자 → agent_node |

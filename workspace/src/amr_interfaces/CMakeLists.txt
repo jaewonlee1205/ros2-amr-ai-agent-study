@@ -19,6 +19,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/SubmitTask.srv"
   "srv/CancelTask.srv"
   "srv/ReserveZone.srv"
+  "srv/AgentCommand.srv"
   DEPENDENCIES std_msgs geometry_msgs builtin_interfaces
 )
 
