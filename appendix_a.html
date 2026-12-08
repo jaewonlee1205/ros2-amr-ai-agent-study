@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>부록 A 설치와 문제 해결 | AMR AI Agent 개발 과정</title>
+<style>:root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#ffffff;--soft:#f8fafc;--blue:#2563eb;--code:#0f172a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.72;font-size:16px;word-break:keep-all}
+header.top{position:sticky;top:0;z-index:10;background:#0f172a;color:#e2e8f0;padding:10px 24px;display:flex;gap:16px;align-items:center;font-size:14px}
+header.top a.home{color:#fff;text-decoration:none;font-weight:700}
+header.top .kicker{color:#94a3b8}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav.side{position:sticky;top:44px;align-self:start;height:calc(100vh - 44px);overflow:auto;padding:24px 12px 40px 20px;border-right:1px solid var(--line);font-size:13.5px}
+nav.side .side-title{font-weight:700;color:var(--muted);margin-bottom:8px;font-size:12px;letter-spacing:.05em}
+nav.side ul{list-style:none;padding-left:0;margin:0}
+nav.side ul ul{padding-left:12px}
+nav.side li{margin:3px 0}
+nav.side a{color:var(--ink);text-decoration:none}
+nav.side a:hover{color:var(--blue)}
+main{padding:28px 44px 80px;min-width:0}
+h1{font-size:30px;line-height:1.3;margin:6px 0 24px}
+h1 .kicker-big{display:block;font-size:15px;color:var(--blue);font-weight:700;margin-bottom:4px}
+h2{font-size:23px;margin:48px 0 14px;padding-top:12px;border-top:2px solid var(--ink)}
+h3{font-size:18.5px;margin:32px 0 10px}
+h4{font-size:16px;margin:22px 0 8px}
+p{margin:10px 0}
+a{color:var(--blue)}
+code{font-family:"JetBrains Mono","D2Coding","Consolas","DejaVu Sans Mono",monospace;font-size:.88em;background:#f1f5f9;border-radius:4px;padding:1px 5px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f1f5f9;font-weight:700}
+tr:nth-child(even) td{background:#fcfcfd}
+figure{margin:18px auto 22px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:6px}
+.code-head{display:flex;gap:8px;align-items:center;margin:16px 0 -6px;flex-wrap:wrap}
+.code-head + p{display:none}
+.fname{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;font-size:12.5px;color:#334155;background:#e2e8f0;padding:2px 8px;border-radius:4px 4px 0 0}
+.t{display:inline-block;font-size:12px;font-weight:700;color:#fff;padding:2px 8px;border-radius:4px;line-height:1.5;font-family:"DejaVu Sans Mono",monospace;vertical-align:1px}
+.t1{background:#2563eb}.t2{background:#7c3aed}.t3{background:#059669}.t4{background:#d97706}.t5{background:#475569}.tw{background:#0e7490}
+div.codehilite{position:relative;margin:8px 0 16px}
+div.codehilite pre{background:var(--code);color:#e2e8f0;padding:14px 16px;border-radius:6px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0}
+div.codehilite pre code{background:none;padding:0;color:inherit;font-size:inherit}
+button.copy{position:absolute;top:6px;right:6px;background:#334155;color:#e2e8f0;border:0;border-radius:4px;font-size:12px;padding:3px 8px;cursor:pointer;opacity:.75}
+button.copy:hover{opacity:1}
+.box{border:1px solid var(--line);border-left:5px solid #94a3b8;border-radius:6px;padding:10px 16px;margin:16px 0;background:var(--soft)}
+.box .box-title{font-weight:700;margin-bottom:2px}
+.box.check{border-left-color:#059669;background:#f0fdf4}.box.check .box-title{color:#047857}
+.box.note{border-left-color:#2563eb;background:#eff6ff}.box.note .box-title{color:#1d4ed8}
+.box.warn{border-left-color:#dc2626;background:#fef2f2}.box.warn .box-title{color:#b91c1c}
+.box.stuck{border-left-color:#d97706;background:#fffbeb}.box.stuck .box-title{color:#b45309}
+.box.tip{border-left-color:#7c3aed;background:#f5f3ff}.box.tip .box-title{color:#6d28d9}
+.box.task{border-left-color:#0e7490;background:#ecfeff}.box.task .box-title{color:#0e7490}
+.box p:first-of-type{margin-top:2px}
+.pager{display:flex;justify-content:space-between;margin-top:56px;padding-top:16px;border-top:1px solid var(--line)}
+/* pygments (monokai 계열) */
+.codehilite .c,.codehilite .c1,.codehilite .cm,.codehilite .ch,.codehilite .cs{color:#94a3b8;font-style:italic}
+.codehilite .k,.codehilite .kn,.codehilite .kd,.codehilite .kc,.codehilite .kt,.codehilite .kr,.codehilite .ow{color:#f472b6}
+.codehilite .s,.codehilite .s1,.codehilite .s2,.codehilite .sd,.codehilite .sa,.codehilite .se,.codehilite .si,.codehilite .sh{color:#a3e635}
+.codehilite .m,.codehilite .mi,.codehilite .mf,.codehilite .mh{color:#fbbf24}
+.codehilite .nf,.codehilite .fm,.codehilite .nc{color:#60a5fa}
+.codehilite .nb,.codehilite .bp{color:#22d3ee}
+.codehilite .cp,.codehilite .cpf{color:#f9a8d4}
+.codehilite .nt{color:#f472b6}.codehilite .na{color:#93c5fd}
+.codehilite .o{color:#e2e8f0}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.side{display:none}main{padding:20px 16px 60px}}
+@media print{header.top,nav.side,button.copy,.pager{display:none}.layout{display:block}main{padding:0}div.codehilite pre{white-space:pre-wrap;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a}.codehilite *{color:#0f172a!important}h2{break-before:page}}
+</style></head>
+<body>
+<header class="top"><a href="index.html" class="home">AMR AI Agent 개발 과정</a><span class="kicker">부록 A</span></header>
+<div class="layout">
+<nav class="side"><div class="side-title">목차</div><div class="toc">
+<ul>
+<li><a href="#a-1-bios">A-1 BIOS 가상화 켜기</a></li>
+<li><a href="#a-2-wsl2">A-2 WSL2 자원 할당과 성능</a></li>
+<li><a href="#a-3-apt">A-3 apt 설치 오류</a></li>
+<li><a href="#a-4-gazebo-wslg">A-4 Gazebo 화면 문제 (WSLg)</a></li>
+<li><a href="#a-5-gazebo-fuel">A-5 Gazebo Fuel 서버에 접속할 수 없을 때</a></li>
+<li><a href="#a-6">A-6 토픽이 섞이거나 보이지 않을 때</a></li>
+<li><a href="#a-7">A-7 빌드 문제</a></li>
+<li><a href="#a-8-ubuntu-2404-pc">A-8 Ubuntu 24.04 를 직접 설치한 PC</a></li>
+<li><a href="#a-9-vs-code-wsl">A-9 VS Code 로 WSL 의 파일 편집</a></li>
+<li><a href="#a-10">A-10 처음부터 다시 설치</a></li>
+<li><a href="#a-11_1">A-11 현업 장애 빠른 진단표</a></li>
+<li><a href="#a-11">A-12 도움을 요청할 때 함께 보낼 정보</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<h1><span class="kicker-big">부록 A</span>설치와 문제 해결</h1>
+<p>이 부록은 설치 단계에서 막히는 경우와, 과정 중 반복해서 쓰는 환경 관련 조치를 모았다. 각 회차의 "자주 발생하는 문제" 표에서 이 부록의 항목 번호를 가리킨다.</p>
+<h2 id="a-1-bios">A-1 BIOS 가상화 켜기</h2>
+<p>WSL2 는 CPU 의 가상화 기능을 쓴다. 꺼져 있으면 <code>wsl --install</code> 이 <code>0x80370102</code> 또는 "가상 머신 플랫폼을 사용할 수 없음" 오류로 끝난다.</p>
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Windows 작업 관리자 → <strong>성능</strong> → <strong>CPU</strong> 에서 <code>가상화: 사용</code> 인지 확인한다. <code>사용</code> 이면 2~4 는 건너뛴다</td>
+</tr>
+<tr>
+<td>2</td>
+<td>PC 를 다시 시작하며 BIOS 설정 키를 누른다 (제조사에 따라 <code>F2</code>, <code>Del</code>, <code>F10</code>, <code>Esc</code>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Intel CPU 는 <code>Intel Virtualization Technology</code> (VT-x), AMD CPU 는 <code>SVM Mode</code> 를 <code>Enabled</code> 로 바꾼다. 보통 <strong>Advanced</strong> 또는 <strong>CPU Configuration</strong> 메뉴에 있다</td>
+</tr>
+<tr>
+<td>4</td>
+<td>저장하고 다시 시작한다</td>
+</tr>
+<tr>
+<td>5</td>
+<td>PowerShell(관리자)에서 Windows 기능을 켠다</td>
+</tr>
+</tbody>
+</table>
+<div class="code-head"><span class="t tw">Windows PowerShell</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">dism</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">online</span> <span class="p">/</span><span class="nb">enable-feature</span> <span class="p">/</span><span class="n">featurename</span><span class="p">:</span><span class="n">VirtualMachinePlatform</span> <span class="p">/</span><span class="n">all</span> <span class="p">/</span><span class="n">norestart</span>
+<span class="n">dism</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">online</span> <span class="p">/</span><span class="nb">enable-feature</span> <span class="p">/</span><span class="n">featurename</span><span class="p">:</span><span class="n">Microsoft-Windows-Subsystem-Linux</span> <span class="p">/</span><span class="n">all</span> <span class="p">/</span><span class="n">norestart</span>
+</code></pre></div>
+
+<p>다시 시작한 뒤 <code>wsl --install -d Ubuntu-24.04</code> 를 다시 실행한다.</p>
+<div class="box note">
+<div class="box-title">참고</div>
+<p>회사 PC 는 보안 정책으로 BIOS 변경이나 가상화가 막혀 있는 경우가 있다. 이때는 전산 담당 부서의 허가가 필요하다. 허가를 받기 어려우면 Ubuntu 24.04 를 직접 설치한 PC 를 쓴다 (A-8).</p>
+</div>
+<h2 id="a-2-wsl2">A-2 WSL2 자원 할당과 성능</h2>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>조치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>빌드 중 PC 가 멈추거나 <code>c++: fatal error: Killed signal</code></td>
+<td>메모리 부족. <code>.wslconfig</code> 의 <code>memory</code> 를 늘리고, <code>colcon build --parallel-workers 2</code> 로 동시 빌드 수를 줄인다</td>
+</tr>
+<tr>
+<td>시뮬레이션이 매우 느림</td>
+<td><code>processors</code> 를 물리 코어 수까지 늘린다. Gazebo 는 <code>gui:=false</code> 로 실행하고 RViz 로 확인한다</td>
+</tr>
+<tr>
+<td><code>.wslconfig</code> 를 바꿔도 반영 안 됨</td>
+<td>PowerShell 에서 <code>wsl --shutdown</code> 후 Ubuntu 를 다시 연다. 파일 이름이 <code>.wslconfig.txt</code> 가 아닌지 확인한다</td>
+</tr>
+</tbody>
+</table>
+<div class="code-head"><span class="fname">C:\Users\&lt;사용자&gt;\.wslconfig</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">[wsl2]</span>
+<span class="na">memory</span><span class="o">=</span><span class="s">8GB</span>
+<span class="na">processors</span><span class="o">=</span><span class="s">4</span>
+<span class="na">swap</span><span class="o">=</span><span class="s">8GB</span>
+<span class="na">guiApplications</span><span class="o">=</span><span class="s">true</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>PC 메모리</th>
+<th>권장 <code>memory</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16 GB</td>
+<td>8GB</td>
+</tr>
+<tr>
+<td>32 GB</td>
+<td>16GB</td>
+</tr>
+<tr>
+<td>64 GB 이상</td>
+<td>24GB</td>
+</tr>
+</tbody>
+</table>
+<p>WSL 의 가상 디스크는 파일을 지워도 자동으로 줄어들지 않는다. 디스크가 부족하면 Ubuntu 안에서 불필요한 파일(<code>~/amr_ws/build</code>, <code>~/amr_ws/log</code>, 오래된 rosbag)을 지운 뒤 PowerShell(관리자)에서 다음을 실행한다.</p>
+<div class="code-head"><span class="t tw">Windows PowerShell</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">wsl</span> <span class="p">-</span><span class="n">-shutdown</span>
+<span class="n">wsl</span> <span class="p">-</span><span class="n">-manage</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span> <span class="p">-</span><span class="n">-set-sparse</span> <span class="n">true</span>
+</code></pre></div>
+
+<h2 id="a-3-apt">A-3 apt 설치 오류</h2>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>조치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Unable to locate package ros-jazzy-...</code></td>
+<td>ROS 2 저장소 미등록</td>
+<td><code>ls /etc/apt/sources.list.d/</code> 에 <code>ros2.sources</code> 확인. 없으면 <code>setup/01_install_ros_jazzy.sh</code> 재실행</td>
+</tr>
+<tr>
+<td><code>The following packages have unmet dependencies</code></td>
+<td>Ubuntu 기본 저장소의 <code>noble-updates</code> 누락</td>
+<td>아래 확인</td>
+</tr>
+<tr>
+<td><code>Could not get lock /var/lib/dpkg/lock-frontend</code></td>
+<td>다른 apt 가 실행 중 (자동 업데이트 포함)</td>
+<td>끝날 때까지 기다린 뒤 다시 실행</td>
+</tr>
+<tr>
+<td><code>Temporary failure resolving</code></td>
+<td>DNS 문제</td>
+<td>아래 DNS 조치</td>
+</tr>
+<tr>
+<td><code>curl: (60) SSL certificate problem</code></td>
+<td>회사 프록시가 인증서를 바꿈</td>
+<td>전산 담당 부서에서 프록시 인증서를 받아 <code>/usr/local/share/ca-certificates/</code> 에 넣고 <code>sudo update-ca-certificates</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ubuntu 24.04 의 저장소 설정 파일에서 <code>Suites:</code> 줄을 확인한다.</p>
+<div class="code-head"><span class="t t5">T5 MON</span></div>
+
+<div class="codehilite"><pre><span></span><code>grep<span class="w"> </span>Suites<span class="w"> </span>/etc/apt/sources.list.d/ubuntu.sources
+</code></pre></div>
+
+<p><code>noble noble-updates noble-backports</code> 가 모두 있어야 한다. 없으면 편집기로 추가하고 <code>sudo apt update</code> 를 실행한다.</p>
+<p>DNS 문제는 WSL 이 자동으로 만드는 설정을 끄고 직접 지정해 해결한다.</p>
+<div class="code-head"><span class="t t5">T5 MON</span></div>
+
+<div class="codehilite"><pre><span></span><code>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/wsl.conf<span class="w"> </span>&gt;<span class="w"> </span>/dev/null<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">[network]</span>
+<span class="s">generateResolvConf = false</span>
+<span class="s">EOF</span>
+sudo<span class="w"> </span>rm<span class="w"> </span>-f<span class="w"> </span>/etc/resolv.conf
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"nameserver 8.8.8.8"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/resolv.conf
+</code></pre></div>
+
+<p>PowerShell 에서 <code>wsl --shutdown</code> 후 다시 연다. 회사 네트워크에서는 사내 DNS 주소를 쓴다.</p>
+<h2 id="a-4-gazebo-wslg">A-4 Gazebo 화면 문제 (WSLg)</h2>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>조치 순서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gazebo 창이 검거나 회색</td>
+<td>1) Windows 그래픽 드라이버 최신으로 갱신 2) <code>wsl --update</code> 3) 소프트웨어 렌더링</td>
+</tr>
+<tr>
+<td>창이 뜨지 않음</td>
+<td><code>echo $DISPLAY $WAYLAND_DISPLAY</code> 가 비어 있으면 <code>wsl --update</code>, <code>wsl --shutdown</code></td>
+</tr>
+<tr>
+<td>창은 뜨지만 매우 느림</td>
+<td>소프트웨어 렌더링 중일 가능성. <code>glxinfo -B</code> 의 <code>OpenGL renderer</code> 확인</td>
+</tr>
+<tr>
+<td>마우스 조작이 끊김</td>
+<td>화면 없이 실행 (<code>gui:=false</code>) 하고 RViz 사용</td>
+</tr>
+</tbody>
+</table>
+<p>그래픽 장치 확인:</p>
+<div class="code-head"><span class="t t5">T5 MON</span></div>
+
+<div class="codehilite"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>mesa-utils
+glxinfo<span class="w"> </span>-B<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">"OpenGL renderer|OpenGL version"</span>
+</code></pre></div>
+
+<p><code>D3D12</code> 가 보이면 Windows GPU 가속을 쓰는 중이고, <code>llvmpipe</code> 가 보이면 소프트웨어 렌더링이다.</p>
+<p>소프트웨어 렌더링 켜기: <code>~/.bashrc</code> 의 다음 줄에서 <code>#</code> 을 지우고 <code>source ~/.bashrc</code>.</p>
+<div class="code-head"><span class="fname">~/.bashrc</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">LIBGL_ALWAYS_SOFTWARE</span><span class="o">=</span><span class="m">1</span>
+</code></pre></div>
+
+<p>느리지만 대부분의 PC 에서 동작한다. 그래픽 문제가 해결되면 다시 <code>#</code> 을 붙인다.</p>
+<div class="box tip">
+<div class="box-title">현업 메모</div>
+<p>Gazebo 화면은 확인용이다. 시뮬레이션 계산(서버)은 화면 없이도 돈다. <code>ros2 launch amr_bringup tb3_sim.launch.py gui:=false</code> 로 실행하고 RViz 로 센서·TF·지도를 보면 그래픽 부담이 크게 줄어든다.</p>
+</div>
+<h2 id="a-5-gazebo-fuel">A-5 Gazebo Fuel 서버에 접속할 수 없을 때</h2>
+<p>TurtleBot3 월드는 바닥(Ground Plane)과 조명(Sun) 모델을 Gazebo Fuel 서버(<code>fuel.gazebosim.org</code>)에서 내려받는다. 네트워크에서 이 서버가 막혀 있으면 다음 오류와 함께 월드가 열리지 않는다.</p>
+<div class="codehilite"><pre><span></span><code>[Err] [FuelClient.cc] Failed to download model.
+  Server: https://fuel.gazebosim.org
+Msg: Unable to find uri[https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ground Plane]
+</code></pre></div>
+
+<p>같은 이름의 모델을 로컬 캐시에 만들면 접속 없이 열린다.</p>
+<div class="code-head"><span class="t t3">T3 NODE</span></div>
+
+<div class="codehilite"><pre><span></span><code>bash<span class="w"> </span>~/amr_ws_ref/setup/04_offline_fuel_cache.sh
+</code></pre></div>
+
+<div class="code-head"><span class="fname">~/amr_ws/setup/04_offline_fuel_cache.sh</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="ch">#!/usr/bin/env bash</span>
+<span class="c1"># Gazebo Fuel 서버(fuel.gazebosim.org)에 접속할 수 없는 네트워크에서 TurtleBot3 월드를 열기 위한 오프라인 캐시.</span>
+<span class="c1"># turtlebot3_world 는 바닥(Ground Plane)과 조명(Sun) 모델을 Fuel 에서 내려받는다.</span>
+<span class="c1"># 접속이 막혀 있으면 "Unable to find uri[https://fuel.gazebosim.org/...]" 오류와 함께 월드가 열리지 않는다.</span>
+<span class="c1"># 이 스크립트는 같은 이름의 모델을 로컬 캐시에 만들어 접속 없이 열리게 한다. 인터넷이 되면 실행하지 않아도 된다.</span>
+<span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+<span class="nv">BASE</span><span class="o">=</span>~/.gz/fuel/fuel.gazebosim.org/openrobotics/models
+
+make_model<span class="o">()</span><span class="w"> </span><span class="o">{</span><span class="w">   </span><span class="c1"># $1=캐시 폴더 이름(소문자)  $2=모델 이름  $3=model.sdf 내용</span>
+<span class="w">  </span><span class="nb">local</span><span class="w"> </span><span class="nv">dir</span><span class="o">=</span><span class="s2">"</span><span class="nv">$BASE</span><span class="s2">/</span><span class="nv">$1</span><span class="s2">/1"</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/model.sdf"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"이미 있음: </span><span class="nv">$dir</span><span class="s2">"</span><span class="p">;</span><span class="w"> </span><span class="k">return</span><span class="p">;</span><span class="w"> </span><span class="k">fi</span>
+<span class="w">  </span>mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">"</span>
+<span class="w">  </span>cat<span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/model.config"</span><span class="w"> </span><span class="s">&lt;&lt;CFG</span>
+<span class="s">&lt;?xml version="1.0"?&gt;&lt;model&gt;&lt;name&gt;$2&lt;/name&gt;&lt;version&gt;1.0&lt;/version&gt;&lt;sdf version="1.6"&gt;model.sdf&lt;/sdf&gt;&lt;/model&gt;</span>
+<span class="s">CFG</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"</span><span class="nv">$3</span><span class="s2">"</span><span class="w"> </span>&gt;<span class="w"> </span><span class="s2">"</span><span class="nv">$dir</span><span class="s2">/model.sdf"</span>
+<span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"생성: </span><span class="nv">$dir</span><span class="s2">"</span>
+<span class="o">}</span>
+
+make_model<span class="w"> </span><span class="s2">"ground plane"</span><span class="w"> </span><span class="s2">"Ground Plane"</span><span class="w"> </span><span class="s1">'&lt;?xml version="1.0"?&gt;</span>
+<span class="s1">&lt;sdf version="1.6"&gt;&lt;model name="ground_plane"&gt;&lt;static&gt;true&lt;/static&gt;&lt;link name="link"&gt;</span>
+<span class="s1">&lt;collision name="collision"&gt;&lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;100 100&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;&lt;/collision&gt;</span>
+<span class="s1">&lt;visual name="visual"&gt;&lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;100 100&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;</span>
+<span class="s1">&lt;material&gt;&lt;ambient&gt;0.8 0.8 0.8 1&lt;/ambient&gt;&lt;diffuse&gt;0.8 0.8 0.8 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;&lt;/sdf&gt;'</span>
+
+make_model<span class="w"> </span><span class="s2">"sun"</span><span class="w"> </span><span class="s2">"Sun"</span><span class="w"> </span><span class="s1">'&lt;?xml version="1.0"?&gt;</span>
+<span class="s1">&lt;sdf version="1.6"&gt;&lt;light type="directional" name="sun"&gt;&lt;cast_shadows&gt;true&lt;/cast_shadows&gt;&lt;pose&gt;0 0 10 0 0 0&lt;/pose&gt;</span>
+<span class="s1">&lt;diffuse&gt;0.8 0.8 0.8 1&lt;/diffuse&gt;&lt;specular&gt;0.2 0.2 0.2 1&lt;/specular&gt;&lt;direction&gt;-0.5 0.1 -0.9&lt;/direction&gt;&lt;/light&gt;&lt;/sdf&gt;'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"완료"</span>
+</code></pre></div>
+
+<p>인터넷이 되는 곳에서 한 번 월드를 열었다면 캐시가 이미 있으므로 이 조치가 필요 없다. 캐시 위치는 <code>~/.gz/fuel/</code> 이다.</p>
+<h2 id="a-6">A-6 토픽이 섞이거나 보이지 않을 때</h2>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>확인</th>
+<th>조치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>다른 사람의 노드·토픽이 보임</td>
+<td><code>echo $ROS_DOMAIN_ID $ROS_AUTOMATIC_DISCOVERY_RANGE</code></td>
+<td>안내받은 도메인 ID 로 변경, 탐색 범위 <code>LOCALHOST</code></td>
+</tr>
+<tr>
+<td>내 노드끼리도 안 보임</td>
+<td>두 터미널의 <code>ROS_DOMAIN_ID</code> 가 같은지</td>
+<td><code>source ~/.bashrc</code> 를 각 터미널에서 실행</td>
+</tr>
+<tr>
+<td><code>ros2 node list</code> 에 이미 끈 노드가 보임</td>
+<td>CLI 데몬이 이전 정보를 가짐</td>
+<td><code>ros2 daemon stop</code> 후 다시 실행</td>
+</tr>
+<tr>
+<td>노드는 보이는데 메시지가 안 옴</td>
+<td>QoS 불일치</td>
+<td><code>ros2 topic info -v &lt;토픽&gt;</code> 으로 양쪽 Reliability·Durability 비교</td>
+</tr>
+</tbody>
+</table>
+<p>1회차에서 복사한 진단 도구로 원인을 먼저 좁힌다. 증상이 있는 터미널과 정상인 터미널에서 차례로 <code>bash ~/amr_ws/tools/ros_env_check.sh --live</code> 를 실행해 결과를 비교한다.</p>
+<h2 id="a-7">A-7 빌드 문제</h2>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>조치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Package 'xxx' not found</code></td>
+<td>빌드 후 <code>source</code> 누락</td>
+<td><code>source ~/amr_ws/install/setup.bash</code> (또는 <code>cb</code>)</td>
+</tr>
+<tr>
+<td>예전 코드가 실행됨</td>
+<td>빌드 안 함 (C++), 새 파일 미등록 (Python)</td>
+<td>다시 <code>colcon build</code></td>
+</tr>
+<tr>
+<td>이상한 빌드 오류가 계속됨</td>
+<td>이전 빌드 결과가 꼬임</td>
+<td>해당 패키지만 지우고 다시 빌드: <code>rm -rf build/&lt;패키지&gt; install/&lt;패키지&gt;</code></td>
+</tr>
+<tr>
+<td><code>setup.py</code> 관련 경고 <code>SetuptoolsDeprecationWarning</code></td>
+<td>Ubuntu 24.04 기본 setuptools 의 안내</td>
+<td>무시해도 된다</td>
+</tr>
+<tr>
+<td>빌드 중 메모리 부족으로 멈춤</td>
+<td>동시 빌드 수 과다</td>
+<td><code>colcon build --parallel-workers 2</code></td>
+</tr>
+</tbody>
+</table>
+<p>특정 패키지만 빌드하기:</p>
+<div class="code-head"><span class="t t3">T3 NODE</span></div>
+
+<div class="codehilite"><pre><span></span><code>colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<span class="w"> </span>--packages-select<span class="w"> </span>amr_mission
+colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<span class="w"> </span>--packages-up-to<span class="w"> </span>amr_bringup<span class="w">   </span><span class="c1"># 의존 패키지까지 함께</span>
+</code></pre></div>
+
+<h2 id="a-8-ubuntu-2404-pc">A-8 Ubuntu 24.04 를 직접 설치한 PC</h2>
+<p>WSL2 대신 Ubuntu 24.04 를 직접 설치한(또는 듀얼 부팅) PC 도 같은 교재로 진행할 수 있다.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>차이</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실습 1-1, 1-2</td>
+<td>건너뛴다</td>
+</tr>
+<tr>
+<td>실습 1-3</td>
+<td>압축 파일 위치만 다르다 (<code>~/Downloads/amr_ws_ref.zip</code>)</td>
+</tr>
+<tr>
+<td>그래픽</td>
+<td>GPU 드라이버가 설치되어 있으면 Gazebo 가 더 빠르다. NVIDIA 는 <code>sudo ubuntu-drivers install</code></td>
+</tr>
+<tr>
+<td><code>system_check.sh</code></td>
+<td>WSL 관련 항목은 자동으로 건너뛴다</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-9-vs-code-wsl">A-9 VS Code 로 WSL 의 파일 편집</h2>
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Windows 에 VS Code 를 설치하고 확장 <strong>WSL</strong> (Microsoft) 을 설치한다</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ubuntu 터미널에서 <code>cd ~/amr_ws &amp;&amp; code .</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>왼쪽 아래에 <code>WSL: Ubuntu-24.04</code> 가 보이면 WSL 안의 파일을 직접 편집하는 상태다</td>
+</tr>
+<tr>
+<td>4</td>
+<td>권장 확장 (WSL 쪽에 설치): Python, C/C++, CMake Tools, ROS (Ranch Hand Robotics), YAML</td>
+</tr>
+</tbody>
+</table>
+<div class="box warn">
+<div class="box-title">주의</div>
+<p>Windows 의 탐색기나 메모장으로 <code>\\wsl$</code> 아래 파일을 고치면 줄바꿈 문자(CRLF)가 섞여 스크립트가 <code>$'\r': command not found</code> 오류를 낸다. 이 경우 <code>sudo apt install -y dos2unix &amp;&amp; dos2unix &lt;파일&gt;</code> 로 고친다.</p>
+</div>
+<h2 id="a-10">A-10 처음부터 다시 설치</h2>
+<p>설치가 꼬여 복구가 어려우면 Ubuntu 를 지우고 다시 설치한다. <strong>WSL 안의 모든 파일이 지워진다.</strong> 먼저 작업 공간을 Windows 쪽으로 백업한다.</p>
+<div class="code-head"><span class="t t5">T5 MON</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>tar<span class="w"> </span>czf<span class="w"> </span>/mnt/c/Users/&lt;Windows사용자&gt;/Downloads/amr_ws_backup.tgz<span class="w"> </span>amr_ws/src<span class="w"> </span>amr_ws/tools<span class="w"> </span>amr_ws/README.md<span class="w"> </span>amr_ws/.git
+</code></pre></div>
+
+<div class="code-head"><span class="t tw">Windows PowerShell</span></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">wsl</span> <span class="p">-</span><span class="n">-unregister</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span>
+<span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span>
+</code></pre></div>
+
+<p>1회차 실습 1-2 부터 다시 진행하고, 백업은 <code>tar xzf</code> 로 풀어 되돌린다.</p>
+<h2 id="a-11_1">A-11 현업 장애 빠른 진단표</h2>
+<p>증상별로 가장 먼저 실행할 명령이다. 괄호는 그 도구를 만든 회차다.</p>
+<table>
+<thead>
+<tr>
+<th>증상</th>
+<th>먼저 실행할 것</th>
+<th>보는 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>토픽이 안 보이거나 다른 사람 토픽이 섞임</td>
+<td><code>bash ~/amr_ws/tools/ros_env_check.sh --live</code> (1)</td>
+<td>도메인 ID, 탐색 범위, RMW, 같은 이름 노드</td>
+</tr>
+<tr>
+<td>로봇이 명령을 받는데 안 움직임</td>
+<td><code>ros2 topic info /cmd_vel -v</code>, <code>ros2 topic echo /cmd_vel_guard/state</code> (2)</td>
+<td>메시지 타입(<code>TwistStamped</code>), 발행자 수, 가드 상태</td>
+</tr>
+<tr>
+<td>센서가 끊기는 것 같음</td>
+<td><code>ros2 run amr_safety sensor_health ...</code>, <code>rqt_robot_monitor</code> (3)</td>
+<td>주기, 신선도(STALE), 지연</td>
+</tr>
+<tr>
+<td>코스트맵에 없는 장애물이 생김</td>
+<td><code>ros2 run amr_safety scan_inspect</code> (3)</td>
+<td><code>zero</code>, <code>nan</code>, <code>below_min</code> 개수, 가장 가까운 점 방향</td>
+</tr>
+<tr>
+<td>지도를 바꿨더니 주행이 불안정</td>
+<td><code>ros2 run amr_eval map_defects --map ...</code> (4)</td>
+<td>이중 벽, 미탐색 구멍</td>
+</tr>
+<tr>
+<td>로봇이 엉뚱한 곳에 있다고 믿음</td>
+<td><code>ros2 run amr_nav loc_monitor ...</code> (7)</td>
+<td>스캔 정합률, 공분산, 보정 점프</td>
+</tr>
+<tr>
+<td>경로가 안 나옴</td>
+<td><code>ros2 run amr_nav_cpp astar_map_tool ...</code> (8)</td>
+<td>시작·목표 칸 비용, 통로 비용</td>
+</tr>
+<tr>
+<td>주행 중 멈춤</td>
+<td><code>ros2 topic echo /collision_monitor_state</code>, <code>bash ~/amr_ws/tools/incident_snapshot.sh trigger</code> (9)</td>
+<td>정지 구역 동작 여부, 장애 직전 기록</td>
+</tr>
+<tr>
+<td>임무가 통로 앞에서 실패</td>
+<td><code>~/results/mission_events.csv</code> (10, 11)</td>
+<td>BLOCKED, REROUTE, LOC_LOST</td>
+</tr>
+<tr>
+<td>두 로봇이 서로 기다림</td>
+<td>Fleet API <code>GET /zones</code>, <code>GET /events</code> (12)</td>
+<td>구역 예약, 교착 감지 이벤트</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-11">A-12 도움을 요청할 때 함께 보낼 정보</h2>
+<p>문제를 다른 사람에게 물을 때 다음 결과를 함께 보내면 원인을 빨리 찾을 수 있다.</p>
+<div class="code-head"><span class="t t5">T5 MON</span></div>
+
+<div class="codehilite"><pre><span></span><code>sc<span class="w"> </span>s03<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-30
+<span class="nb">echo</span><span class="w"> </span><span class="s2">"ROS_DISTRO=</span><span class="nv">$ROS_DISTRO</span><span class="s2"> DOMAIN=</span><span class="nv">$ROS_DOMAIN_ID</span><span class="s2"> RANGE=</span><span class="nv">$ROS_AUTOMATIC_DISCOVERY_RANGE</span><span class="s2"> MODEL=</span><span class="nv">$TURTLEBOT3_MODEL</span><span class="s2">"</span>
+ros2<span class="w"> </span>doctor<span class="w"> </span>--report<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+git<span class="w"> </span>-C<span class="w"> </span>~/amr_ws<span class="w"> </span>log<span class="w"> </span>--oneline<span class="w"> </span>-5
+</code></pre></div>
+
+<p>오류가 난 터미널의 <strong>첫 번째 오류 줄부터</strong> 복사한다. 마지막 몇 줄만으로는 원인을 알기 어렵다.</p>
+<div class="pager"><a href="s14.html">이전: 14회차</a><span></span></div>
+</main></div>
+<script>
+document.querySelectorAll('div.codehilite').forEach(function (b) {
+  var btn = document.createElement('button'); btn.className = 'copy'; btn.textContent = '복사';
+  btn.addEventListener('click', function () {
+    var t = b.querySelector('pre').innerText;
+    navigator.clipboard.writeText(t).then(function(){ btn.textContent = '복사됨'; setTimeout(function(){btn.textContent='복사';}, 1200); });
+  });
+  b.appendChild(btn);
+});
+</script>
+</body></html>
