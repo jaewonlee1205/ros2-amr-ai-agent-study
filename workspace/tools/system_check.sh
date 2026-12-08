@@ -5,6 +5,7 @@
 #   bash tools/system_check.sh s02      1~2회차 점검 (환경 + 인터페이스·배터리 노드)
 #   bash tools/system_check.sh s03      1~3회차 점검 (시뮬레이터가 실행 중이어야 함)
 #   bash tools/system_check.sh s04      ~4회차 (KPI 도구, SLAM 지도, 지도 IoU 기록)
+#   bash tools/system_check.sh s05      ~5회차 (시맨틱 지도)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -168,8 +169,36 @@ check_s04() {
     || ng "지도 결함 기록 없음" "지도 결함 검사 실습의 ros2 run amr_eval map_defects 실행"
 }
 
+# ---------------------------------------------------------------- 5회차
+check_s05() {
+  echo "[s05] Vision SLAM 과 시맨틱 지도"
+  local m
+  for m in SemanticObject SemanticObjectArray; do
+    ros2 interface show "amr_interfaces/msg/$m" >/dev/null 2>&1 && ok "메시지 $m" \
+      || ng "$m 메시지 없음" "amr_interfaces 에 msg/$m.msg 추가 후 빌드"
+  done
+  has_exe amr_perception semantic_mapper && ok "실행 파일 semantic_mapper" \
+    || ng "semantic_mapper 없음" "amr_perception/setup.py 의 entry_points 확인"
+  has_exe amr_perception semantic_diff && ok "실행 파일 semantic_diff" \
+    || ng "semantic_diff 없음" "amr_perception/setup.py 의 entry_points 확인"
+  run_pytest amr_perception
+  [ -f "$(share amr_bringup)/launch/semantic_mapping.launch.py" ] && ok "실행 구성 semantic_mapping.launch.py" \
+    || ng "semantic_mapping.launch.py 없음" "amr_bringup/launch/ 에 작성 후 빌드"
+  local f="$HOME/maps/semantic_map.yaml" n
+  if [ -f "$f" ]; then
+    n=$(python3 -c "import yaml,sys; print(len(yaml.safe_load(open(sys.argv[1]))['objects']))" "$f" 2>/dev/null)
+    [ "${n:-0}" -ge 1 ] && ok "시맨틱 지도 $f (물체 ${n}개)" || ng "시맨틱 지도에 물체 없음" "실습 5-7 을 다시 실행"
+  else
+    ng "시맨틱 지도 없음" "실습 5-7 의 ros2 service call /semantic_map/save"
+  fi
+  [ -f "$HOME/maps/rtabmap_s05.db" ] && ok "RTAB-Map 데이터베이스 ~/maps/rtabmap_s05.db" \
+    || info "RTAB-Map 데이터베이스 없음 (실습 5-2 를 하면 생긴다)"
+  [ -f "$HOME/results/semantic_diff.csv" ] && ok "시맨틱 변화 감지 기록 ~/results/semantic_diff.csv" \
+    || ng "시맨틱 변화 감지 기록 없음" "변화 감지 실습의 ros2 run amr_perception semantic_diff 실행"
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04)
+STAGES=(s01 s02 s03 s04 s05)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

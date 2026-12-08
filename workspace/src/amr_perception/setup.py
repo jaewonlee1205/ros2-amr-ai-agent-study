@@ -24,6 +24,8 @@ setup(
             'color_detector = amr_perception.color_detector:main',
             'odom_imu_compare = amr_perception.odom_imu_compare:main',
             'frame_probe = amr_perception.frame_probe:main',
+            'semantic_mapper = amr_perception.semantic_mapper:main',
+            'semantic_diff = amr_perception.semantic_diff:main',
         ],
     },
 )
