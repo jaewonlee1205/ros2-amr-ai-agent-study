@@ -25,6 +25,7 @@ setup(
             'loc_error = amr_eval.loc_error:main',
             'map_defects = amr_eval.map_defects:main',
             'odom_drift = amr_eval.odom_drift:main',
+            'mission_report = amr_eval.mission_report:main',
         ],
     },
 )
