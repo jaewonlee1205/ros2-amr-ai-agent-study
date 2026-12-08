@@ -1,0 +1,243 @@
+<?xml version="1.0"?>
+<!--
+  물류창고 실습 월드 (Gazebo Harmonic).
+  - 모든 모델을 이 파일 안에 정의했다. 인터넷(Gazebo Fuel) 없이 열린다.
+  - 로봇 1 은 충전 도크 1 (0, 0) 에서 +x 방향으로 시작한다. 이 위치에서 SLAM 을 시작하면 지도 좌표 = 월드 좌표.
+  - 단위 m. 통로 A: y 2.3 ~ 3.5, 통로 B: y 0.5 ~ 1.7, 앞 통로: y -1.0 ~ -0.1, 뒤 통로: y 4.1 ~ 5.0
+-->
+<sdf version="1.8">
+  <world name="warehouse">
+    <physics name="1ms" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <!-- SceneBroadcaster: Gazebo 화면(gui:=true)에 장면 정보를 보낸다 -->
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.8 0.85 0.9 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- 외벽: 내부 x -1 ~ 8 m, y -1 ~ 5 m -->
+    <model name="wall_south">
+      <static>true</static>
+      <pose>3.5 -1.05 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>9.2 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>9.2 0.1 1.0</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.75 0.75 0.72 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_north">
+      <static>true</static>
+      <pose>3.5 5.05 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>9.2 0.1 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>9.2 0.1 1.0</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.75 0.75 0.72 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-1.05 2.0 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.1 6.0 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 6.0 1.0</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.75 0.75 0.72 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_east">
+      <static>true</static>
+      <pose>8.05 2.0 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.1 6.0 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.1 6.0 1.0</size></box></geometry>
+          <material><ambient>0.75 0.75 0.72 1</ambient><diffuse>0.75 0.75 0.72 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 선반 3열 (x 2 ~ 6 m, 깊이 0.6 m). 선반 사이 통로 폭 1.2 m -->
+    <model name="shelf_A">
+      <static>true</static>
+      <pose>4.0 3.8 0.6000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 0.6 1.2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 0.6 1.2</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="shelf_B">
+      <static>true</static>
+      <pose>4.0 2.0 0.6000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 0.6 1.2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 0.6 1.2</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="shelf_C">
+      <static>true</static>
+      <pose>4.0 0.2 0.6000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>4.0 0.6 1.2</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>4.0 0.6 1.2</size></box></geometry>
+          <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 건물 기둥 -->
+    <model name="column_1">
+      <static>true</static>
+      <pose>7.0 2.0 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.3 0.3 1.0</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.3 0.3 1.0</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 포장 작업대 -->
+    <model name="packing_table">
+      <static>true</static>
+      <pose>-0.5 3.0 0.4000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.6 1.2 0.8</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.6 1.2 0.8</size></box></geometry>
+          <material><ambient>0.55 0.4 0.25 1</ambient><diffuse>0.55 0.4 0.25 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 물체: 빨간 팔레트 (시맨틱 지도 실습) -->
+    <model name="red_pallet">
+      <static>true</static>
+      <pose>7.2 0.0 0.2500 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.8 0.8 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.8 0.8 0.5</size></box></geometry>
+          <material><ambient>0.85 0.05 0.05 1</ambient><diffuse>0.85 0.05 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 물체: 초록 상자 -->
+    <model name="green_box">
+      <static>true</static>
+      <pose>-0.4 4.4 0.2500 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 0.5</size></box></geometry>
+          <material><ambient>0.05 0.7 0.1 1</ambient><diffuse>0.05 0.7 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 물체: 파란 드럼 (위험물 구역 안) -->
+    <model name="blue_drum">
+      <static>true</static>
+      <pose>7.4 4.4 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>0.8</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>0.8</length></cylinder></geometry>
+          <material><ambient>0.05 0.2 0.85 1</ambient><diffuse>0.05 0.2 0.85 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- 바닥 표시 (충돌 없음): 충전 도크 2곳, 위험물 구역 -->
+    <model name="marking_dock_1">
+      <static>true</static>
+      <pose>0.0 0.0 0.0010 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 0.002</size></box></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="marking_dock_2">
+      <static>true</static>
+      <pose>0.0 1.2 0.0010 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>0.5 0.5 0.002</size></box></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="marking_hazard">
+      <static>true</static>
+      <pose>7.3 4.3 0.0010 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>1.4 1.4 0.002</size></box></geometry>
+          <material><ambient>0.95 0.8 0.1 1</ambient><diffuse>0.95 0.8 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

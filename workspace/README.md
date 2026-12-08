@@ -17,7 +17,7 @@
 cd ~/amr_ws
 colcon build --symlink-install
 source install/setup.bash
-bash tools/system_check.sh s05      # 진행한 회차까지
+bash tools/system_check.sh s06      # 진행한 회차까지
 ```
 
 ## 회차 기록

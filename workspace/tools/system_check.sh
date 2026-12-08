@@ -6,6 +6,7 @@
 #   bash tools/system_check.sh s03      1~3회차 점검 (시뮬레이터가 실행 중이어야 함)
 #   bash tools/system_check.sh s04      ~4회차 (KPI 도구, SLAM 지도, 지도 IoU 기록)
 #   bash tools/system_check.sh s05      ~5회차 (시맨틱 지도)
+#   bash tools/system_check.sh s06      ~6회차 (창고 월드, 창고 지도)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -197,8 +198,41 @@ check_s05() {
     || ng "시맨틱 변화 감지 기록 없음" "변화 감지 실습의 ros2 run amr_perception semantic_diff 실행"
 }
 
+# ---------------------------------------------------------------- 6회차
+check_s06() {
+  echo "[s06] 창고 월드와 로봇 구성"
+  local f
+  for f in worlds/warehouse.sdf launch/warehouse_sim.launch.py launch/robot_sdf.py config/world_bridge.yaml; do
+    [ -f "$(share amr_bringup)/$f" ] && ok "amr_bringup/$f" || ng "amr_bringup/$f 없음" "파일 복사 후 CMakeLists.txt 의 install 확인, 빌드"
+  done
+  has_exe amr_eval gt_from_sdf && ok "실행 파일 gt_from_sdf" || ng "gt_from_sdf 없음" "amr_eval/setup.py 의 entry_points 확인"
+  has_exe amr_eval odom_drift && ok "실행 파일 odom_drift" || ng "odom_drift 없음" "amr_eval/setup.py 의 entry_points 확인"
+  [ -f "$(share amr_bringup)/config/warehouse_objects.yaml" ] && ok "amr_bringup/config/warehouse_objects.yaml" \
+    || ng "warehouse_objects.yaml 없음" "파일 복사 후 빌드"
+  [ -f "$HOME/results/kpi_odom_drift.csv" ] && ok "오도메트리 드리프트 기록 (마지막 $(csv_last "$HOME/results/kpi_odom_drift.csv" drift_pct) %)" \
+    || ng "오도메트리 드리프트 기록 없음" "드리프트 측정 실습의 ros2 run amr_eval odom_drift 실행"
+  [ -f "$HOME/maps/warehouse_gt.yaml" ] && ok "창고 GT 지도 ~/maps/warehouse_gt.yaml" \
+    || ng "창고 GT 지도 없음" "실습 6-5 의 gt_from_sdf 실행"
+  [ -f "$HOME/maps/warehouse.yaml" ] && ok "창고 지도 ~/maps/warehouse.yaml" \
+    || ng "창고 지도 없음" "실습 6-6 (또는 기준 지도 복사: cp ~/amr_data/maps/warehouse.* ~/maps/)"
+  if grep -q warehouse "$HOME/results/kpi_map_iou.csv" 2>/dev/null; then
+    ok "창고 지도 IoU 기록 (label 에 warehouse 포함)"
+  else
+    ng "창고 지도 IoU 기록 없음" "실습 6-6 의 map_iou 를 --label warehouse... 로 실행"
+  fi
+  if has_topic /clock; then
+    if has_topic /ground_truth; then
+      recv_once /ground_truth 10 && ok "Ground Truth /ground_truth 수신" || ng "/ground_truth 수신 안 됨" "브리지 로그 확인"
+    elif has_topic /robot1/ground_truth; then
+      recv_once /robot1/ground_truth 10 && ok "Ground Truth /robot1/ground_truth 수신" || ng "/robot1/ground_truth 수신 안 됨" "브리지 로그 확인"
+    fi
+  else
+    info "시뮬레이터 미실행: Ground Truth 점검 생략"
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05)
+STAGES=(s01 s02 s03 s04 s05 s06)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

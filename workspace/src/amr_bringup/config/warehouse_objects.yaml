@@ -1,0 +1,7 @@
+# 창고 월드(warehouse.sdf)에 놓인 색 물체의 기대 목록 (월드 좌표 = 지도 좌표).
+# 시맨틱 지도 검증(6회차)과 순찰 변화 감지(11회차)의 기준으로 쓴다. 형식은 시맨틱 매퍼 저장 파일과 같다.
+frame_id: map
+objects:
+  - {id: red_pallet, label: red, x: 7.2, y: 0.0}
+  - {id: blue_drum, label: blue, x: 7.4, y: 4.4}
+  - {id: green_box, label: green, x: -0.4, y: 4.4}

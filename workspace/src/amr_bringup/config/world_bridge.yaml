@@ -1,0 +1,7 @@
+# 월드에 하나뿐인 토픽: 시뮬레이션 시계
+# (로봇별 실제 위치는 robot_sdf.py 가 각 로봇에 붙인 OdometryPublisher 가 ground_truth 토픽으로 낸다)
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS

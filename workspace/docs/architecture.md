@@ -8,12 +8,12 @@
 | L5 Fleet | `amr_fleet` | 작업 할당, 공유 구역 예약, 교착 탐지, 엘리베이터, 관제 API | [ ] 12, [ ] 14 |
 | L4 Mission | `amr_mission` | 배터리·충전, 임무 상태 기계, 통로 점검, 실패 복구 | [x] 02, [ ] 10, [ ] 11 |
 | L3 Navigation | `amr_nav`, `amr_nav_cpp` | Nav2 목표·경유점, 위치 추정 감시, A* 플러그인, 벤치마크, 경로 그래프 | [ ] 07, [ ] 08, [ ] 09, [ ] 10 |
-| L2 Map & Perception | `amr_sensors_cpp`, `amr_perception` | 스캔 처리, 색상 검출, TF, 지도, 시맨틱 지도·변화 감지 | [x] 03, [x] 04, [x] 05, [ ] 06 |
-| L1 Simulation | `amr_bringup` | 시뮬레이션 실행, 창고 월드, 로봇 1~2대, Nav2 설정, 레이아웃 | [x] 03, [ ] 06, [ ] 07, [ ] 10, [ ] 12 |
+| L2 Map & Perception | `amr_sensors_cpp`, `amr_perception` | 스캔 처리, 색상 검출, TF, 지도, 시맨틱 지도·변화 감지 | [x] 03, [x] 04, [x] 05, [x] 06 |
+| L1 Simulation | `amr_bringup` | 시뮬레이션 실행, 창고 월드, 로봇 1~2대, Nav2 설정, 레이아웃 | [x] 03, [x] 06, [ ] 07, [ ] 10, [ ] 12 |
 | 안전·감시 | `amr_safety` | 속도 명령 가드, 센서 상태 감시, 스캔 품질 | [x] 02, [x] 03 |
 | 공통 계약 | `amr_interfaces` | 메시지·서비스·액션 정의 | [x] 02, [x] 03, [x] 05, [ ] 10, [ ] 12, [ ] 13 |
-| 평가 | `amr_eval` | KPI 측정 (지도, 위치 추정, 드리프트, 임무, 리포트) | [x] 04, [ ] 06, [ ] 07, [ ] 09, [ ] 11, [ ] 14 |
-| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [ ] 06, [ ] 07, [ ] 08, [ ] 09, [ ] 10, [ ] 11, [ ] 12, [ ] 13, [ ] 14 |
+| 평가 | `amr_eval` | KPI 측정 (지도, 위치 추정, 드리프트, 임무, 리포트) | [x] 04, [x] 06, [ ] 07, [ ] 09, [ ] 11, [ ] 14 |
+| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [ ] 07, [ ] 08, [ ] 09, [ ] 10, [ ] 11, [ ] 12, [ ] 13, [ ] 14 |
 
 ## 인터페이스 계약 (누적)
 
@@ -31,3 +31,4 @@
 | KPI 기록 `~/results/*.csv` | 파일 | 04 | amr_eval 각 도구 → KPI 리포트(14) |
 | `semantic_objects` (`amr_interfaces/msg/SemanticObjectArray`) | 토픽 (TRANSIENT_LOCAL) | 05 | semantic_mapper → RViz, event_bridge(14) |
 | `semantic_map/save` (`std_srvs/Trigger`), `semantic_map.yaml` | 서비스, 파일 | 05 | semantic_mapper → 변화 감지(5), 리포트(11), 에이전트(13) |
+| `ground_truth` (`nav_msgs/Odometry`, frame `world`) | 토픽 | 06 | 시뮬레이터 → loc_error(7), odom_drift(6), benchmark(9) |
