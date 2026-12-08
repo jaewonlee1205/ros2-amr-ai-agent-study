@@ -1,0 +1,5 @@
+<library path="amr_astar_planner">
+  <class type="amr_nav_cpp::AStarPlanner" base_class_type="nav2_core::GlobalPlanner">
+    <description>직접 만든 격자 A* 전역 경로 계획기 (코스트 가중치, 8방향, 모서리 깎기 방지)</description>
+  </class>
+</library>

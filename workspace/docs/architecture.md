@@ -7,13 +7,13 @@
 | L6 AI Agent | `amr_agent` | 자연어 지시 → 도구 호출, 안전 계층, 평가 세트, 인식-플릿 연동 | [ ] 13, [ ] 14 |
 | L5 Fleet | `amr_fleet` | 작업 할당, 공유 구역 예약, 교착 탐지, 엘리베이터, 관제 API | [ ] 12, [ ] 14 |
 | L4 Mission | `amr_mission` | 배터리·충전, 임무 상태 기계, 통로 점검, 실패 복구 | [x] 02, [ ] 10, [ ] 11 |
-| L3 Navigation | `amr_nav`, `amr_nav_cpp` | Nav2 목표·경유점, 위치 추정 감시, A* 플러그인, 벤치마크, 경로 그래프 | [x] 07, [ ] 08, [ ] 09, [ ] 10 |
+| L3 Navigation | `amr_nav`, `amr_nav_cpp` | Nav2 목표·경유점, 위치 추정 감시, A* 플러그인, 벤치마크, 경로 그래프 | [x] 07, [x] 08, [ ] 09, [ ] 10 |
 | L2 Map & Perception | `amr_sensors_cpp`, `amr_perception` | 스캔 처리, 색상 검출, TF, 지도, 시맨틱 지도·변화 감지 | [x] 03, [x] 04, [x] 05, [x] 06 |
 | L1 Simulation | `amr_bringup` | 시뮬레이션 실행, 창고 월드, 로봇 1~2대, Nav2 설정, 레이아웃 | [x] 03, [x] 06, [x] 07, [ ] 10, [ ] 12 |
 | 안전·감시 | `amr_safety` | 속도 명령 가드, 센서 상태 감시, 스캔 품질 | [x] 02, [x] 03 |
 | 공통 계약 | `amr_interfaces` | 메시지·서비스·액션 정의 | [x] 02, [x] 03, [x] 05, [ ] 10, [ ] 12, [ ] 13 |
 | 평가 | `amr_eval` | KPI 측정 (지도, 위치 추정, 드리프트, 임무, 리포트) | [x] 04, [x] 06, [x] 07, [ ] 09, [ ] 11, [ ] 14 |
-| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [x] 07, [ ] 08, [ ] 09, [ ] 10, [ ] 11, [ ] 12, [ ] 13, [ ] 14 |
+| 통합 점검 | `tools/` | 회차별 점검 누적, 통신 진단, 상황 주입, 장애 기록 | [x] 01, [x] 02, [x] 03, [x] 04, [x] 05, [x] 06, [x] 07, [x] 08, [ ] 09, [ ] 10, [ ] 11, [ ] 12, [ ] 13, [ ] 14 |
 
 ## 인터페이스 계약 (누적)
 
@@ -35,3 +35,4 @@
 | `places.yaml` (장소 이름 → 지도 자세) | 파일 | 07 | amr_nav → 임무(10, 11), Fleet(12), 에이전트(13) |
 | `navigate_to_pose`, `navigate_through_poses` (`nav2_msgs/action`) | 액션 | 07 | amr_nav, 임무(10), Fleet(12) → Nav2 |
 | `localization/status` (`String`), `localization_ok` (`Bool`) | 토픽 | 07 | loc_monitor → 임무 관리자(10) |
+| `amr_nav_cpp::AStarPlanner` (`nav2_core::GlobalPlanner`) | 플러그인 | 08 | planner_server ← nav2_params_astar.yaml |

@@ -8,6 +8,7 @@
 #   bash tools/system_check.sh s05      ~5회차 (시맨틱 지도)
 #   bash tools/system_check.sh s06      ~6회차 (창고 월드, 창고 지도)
 #   bash tools/system_check.sh s07      ~7회차 (Nav2 설정, 장소, 위치 추정 오차. Nav2 실행 중이면 상태도 점검)
+#   bash tools/system_check.sh s08      ~8회차 (C++ A* 라이브러리·플러그인, 오프라인 계획 시험)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -263,8 +264,34 @@ check_s07() {
   fi
 }
 
+# ---------------------------------------------------------------- 8회차
+check_s08() {
+  echo "[s08] 경로 계획: C++ A* 와 Nav2 플래너 플러그인"
+  has_pkg amr_nav_cpp && ok "패키지 amr_nav_cpp" || { ng "amr_nav_cpp 없음" "cb (빌드) 후 source"; return; }
+  [ -f "$(share amr_nav_cpp)/astar_plugin.xml" ] && ok "플러그인 설명 파일 astar_plugin.xml" \
+    || ng "astar_plugin.xml 설치 안 됨" "CMakeLists.txt 의 install(FILES astar_plugin.xml ...) 확인"
+  ros2 pkg prefix amr_nav_cpp >/dev/null 2>&1 && [ -f "$(ros2 pkg prefix amr_nav_cpp)/lib/libamr_astar_planner.so" ] \
+    && ok "플러그인 라이브러리 libamr_astar_planner.so" || ng "플러그인 라이브러리 없음" "빌드 로그 확인 (colcon build --packages-select amr_nav_cpp)"
+  if [ -x "$WS/build/amr_nav_cpp/test_astar" ]; then
+    "$WS/build/amr_nav_cpp/test_astar" >/tmp/sc_astar.log 2>&1 && ok "A* 단위 테스트 (gtest)" || ng "A* 단위 테스트 실패" "cat /tmp/sc_astar.log"
+  else
+    ng "A* 테스트 실행 파일 없음" "cb 후 colcon test --packages-select amr_nav_cpp"
+  fi
+  [ -f "$(share amr_bringup)/config/nav2_params_astar.yaml" ] && ok "amr_bringup/config/nav2_params_astar.yaml" \
+    || ng "nav2_params_astar.yaml 없음" "파일 복사 후 빌드"
+  if [ -f "$HOME/maps/warehouse.yaml" ]; then
+    ros2 run amr_nav_cpp astar_map_tool "$HOME/maps/warehouse.yaml" 0.0 0.0 6.6 2.9 >/tmp/sc_astar_map.log 2>&1 \
+      && ok "오프라인 A* 계획 도크 1 -> 통로 A 동쪽 ($(grep -o '길이 [0-9.]* m' /tmp/sc_astar_map.log))" \
+      || ng "오프라인 A* 계획 실패" "cat /tmp/sc_astar_map.log"
+  fi
+  if has_node /planner_server; then
+    ros2 param get /planner_server GridBased.plugin 2>/dev/null | grep -q AStarPlanner \
+      && ok "planner_server 가 AStarPlanner 사용 중" || info "planner_server 가 다른 플래너 사용 중 (params:=nav2_params_astar.yaml 로 실행)"
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06 s07)
+STAGES=(s01 s02 s03 s04 s05 s06 s07 s08)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2
