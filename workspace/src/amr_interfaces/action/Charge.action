@@ -1,0 +1,10 @@
+# 목표: 이 잔량(%)까지 충전한다
+float32 target_percent
+---
+# 결과
+bool success
+float32 final_percent
+string message
+---
+# 진행 상황
+float32 percent

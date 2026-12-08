@@ -2,6 +2,7 @@
 # AMR AI Agent 시스템 통합 점검.
 #
 #   bash tools/system_check.sh s01      1회차 점검 (환경)
+#   bash tools/system_check.sh s02      1~2회차 점검 (환경 + 인터페이스·배터리 노드)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -75,8 +76,26 @@ check_s01() {
   fi
 }
 
+# ---------------------------------------------------------------- 2회차
+check_s02() {
+  echo "[s02] 인터페이스 계약과 배터리 노드"
+  has_pkg amr_interfaces && ok "패키지 amr_interfaces" || { ng "amr_interfaces 없음" "cb (빌드) 후 source"; return; }
+  ros2 interface show amr_interfaces/action/Charge >/dev/null 2>&1 && ok "액션 amr_interfaces/action/Charge" \
+    || ng "Charge 액션 없음" "amr_interfaces/CMakeLists.txt 의 rosidl_generate_interfaces 확인"
+  has_pkg amr_mission && ok "패키지 amr_mission" || { ng "amr_mission 없음" "cb (빌드) 후 source"; return; }
+  local exe
+  for exe in battery_sim battery_monitor charge_client; do
+    ros2 pkg executables amr_mission 2>/dev/null | grep -q " $exe$" && ok "실행 파일 $exe" \
+      || ng "실행 파일 $exe 없음" "amr_mission/setup.py 의 entry_points 확인"
+  done
+  run_pytest amr_mission
+  has_pkg amr_safety && ok "패키지 amr_safety" || { ng "amr_safety 없음" "2회차 속도 명령 가드 실습, cb 후 source"; return; }
+  has_exe amr_safety cmd_vel_guard && ok "실행 파일 cmd_vel_guard" || ng "cmd_vel_guard 없음" "amr_safety/setup.py 의 entry_points 확인"
+  run_pytest amr_safety
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01)
+STAGES=(s01 s02)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2
