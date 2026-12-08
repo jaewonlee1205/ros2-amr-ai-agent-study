@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# AMR AI Agent 시스템 통합 점검.
+#
+#   bash tools/system_check.sh s01      1회차 점검 (환경)
+#
+# 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
+#
+# 회차가 진행될 때마다 이 파일에 check_sXX 함수가 추가된다.
+# 지정한 회차까지의 점검을 모두 실행하고, 실패 항목과 조치를 알려 준다.
+
+WS=${AMR_WS:-$HOME/amr_ws}
+PASS=0; FAIL=0
+ok()   { echo "  [OK]   $1"; PASS=$((PASS+1)); }
+ng()   { echo "  [FAIL] $1"; echo "         조치: $2"; FAIL=$((FAIL+1)); }
+info() { echo "  [INFO] $1"; }
+has_pkg() { ros2 pkg prefix "$1" >/dev/null 2>&1; }
+has_topic() { ros2 topic list 2>/dev/null | grep -qx "$1"; }
+has_node() { ros2 node list 2>/dev/null | grep -qx "$1"; }
+# 토픽에서 메시지 하나를 받을 수 있는지 (최대 $2 초)
+recv_once() { timeout "${2:-10}" ros2 topic echo --once "$1" >/dev/null 2>&1; }
+has_exe() { ros2 pkg executables "$1" 2>/dev/null | grep -q " $2$"; }
+share() { echo "$(ros2 pkg prefix "$1" 2>/dev/null)/share/$1"; }
+# 패키지 단위 테스트 (pytest). $1 = 패키지 폴더 이름
+run_pytest() {
+  if (cd "$WS/src/$1" && python3 -m pytest -q test >"/tmp/sc_$1.log" 2>&1); then
+    ok "$1 단위 테스트 ($(grep -Eo '[0-9]+ passed' "/tmp/sc_$1.log"))"
+  else
+    ng "$1 단위 테스트 실패" "cat /tmp/sc_$1.log"
+  fi
+}
+# CSV 마지막 줄의 열 값 출력. $1 = 파일, $2 = 열 이름
+csv_last() { python3 -c "import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); print(r[-1].get(sys.argv[2],'') if r else '')" "$1" "$2" 2>/dev/null; }
+
+# ---------------------------------------------------------------- 1회차
+check_s01() {
+  echo "[s01] 실습 환경"
+  . /etc/os-release
+  [ "$VERSION_CODENAME" = "noble" ] && ok "Ubuntu 24.04 ($PRETTY_NAME)" \
+    || ng "Ubuntu 버전: $PRETTY_NAME" "Ubuntu 24.04 를 설치한다 (부록 A-1)"
+  if grep -qi microsoft /proc/version 2>/dev/null; then
+    ok "WSL2 커널"
+    [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && ok "WSLg 화면 변수" \
+      || ng "WSLg 화면 변수 없음" "Windows PowerShell 에서 wsl --update, wsl --shutdown 후 다시 실행"
+  fi
+  local mem cpus disk
+  mem=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)
+  cpus=$(nproc)
+  disk=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9)
+  [ "$mem" -ge 7 ] && ok "메모리 ${mem} GB" || ng "메모리 ${mem} GB" ".wslconfig 에서 memory=8GB 이상 (부록 A-2)"
+  [ "$cpus" -ge 4 ] && ok "CPU ${cpus}개" || ng "CPU ${cpus}개" ".wslconfig 에서 processors=4 이상 (부록 A-2)"
+  [ "$disk" -ge 20 ] && ok "여유 공간 ${disk} GB" || ng "여유 공간 ${disk} GB" "20 GB 이상 확보"
+
+  [ "${ROS_DISTRO:-}" = "jazzy" ] && ok "ROS_DISTRO=jazzy" \
+    || ng "ROS_DISTRO=${ROS_DISTRO:-없음}" "setup/03_bashrc.sh 실행 후 새 터미널"
+  command -v ros2 >/dev/null && ok "ros2 명령" || ng "ros2 명령 없음" "setup/01_install_ros_jazzy.sh"
+  command -v gz >/dev/null && ok "gz 명령 (Gazebo $(gz sim --versions 2>/dev/null | head -1))" \
+    || ng "gz 명령 없음" "setup/02_install_packages.sh"
+  command -v colcon >/dev/null && ok "colcon" || ng "colcon 없음" "setup/02_install_packages.sh"
+  [ "${TURTLEBOT3_MODEL:-}" = "waffle" ] && ok "TURTLEBOT3_MODEL=waffle" \
+    || ng "TURTLEBOT3_MODEL=${TURTLEBOT3_MODEL:-없음}" "setup/03_bashrc.sh"
+  [ -n "${ROS_DOMAIN_ID:-}" ] && ok "ROS_DOMAIN_ID=${ROS_DOMAIN_ID}" || ng "ROS_DOMAIN_ID 없음" "setup/03_bashrc.sh"
+  local p
+  for p in turtlebot3_gazebo ros_gz_sim ros_gz_bridge slam_toolbox nav2_bringup nav2_minimal_tb3_sim rtabmap_slam cv_bridge tf2_tools rqt_image_view; do
+    has_pkg "$p" && ok "패키지 $p" || ng "패키지 $p 없음" "setup/02_install_packages.sh"
+  done
+  python3 -c "import cv2, numpy, pandas, matplotlib, yaml" 2>/dev/null && ok "Python 라이브러리 (OpenCV, NumPy, pandas, matplotlib, PyYAML)" \
+    || ng "Python 라이브러리 일부 없음" "setup/02_install_packages.sh"
+  if [ -d "$WS/.git" ]; then ok "작업 공간 저장소 $WS"; else info "작업 공간 저장소 $WS 없음 (1회차 실습 1-6 에서 만든다)"; fi
+  if [ -f "$WS/tools/ros_env_check.sh" ]; then
+    bash "$WS/tools/ros_env_check.sh" >/tmp/sc_env.log 2>&1
+    grep -q "경고 0개" /tmp/sc_env.log && ok "통신 환경 진단 (tools/ros_env_check.sh) 경고 없음" \
+      || ng "통신 환경 진단 경고" "cat /tmp/sc_env.log (1회차 통신 장애 실습)"
+  else
+    info "tools/ros_env_check.sh 없음 (1회차 통신 장애 실습에서 복사한다)"
+  fi
+}
+
+# ---------------------------------------------------------------- 실행부
+STAGES=(s01)
+TARGET=${1:-s01}
+if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
+  echo "사용법: $0 {${STAGES[*]}}"; exit 2
+fi
+[ -f "$WS/install/setup.bash" ] && source "$WS/install/setup.bash"
+for s in "${STAGES[@]}"; do
+  "check_$s"
+  [ "$s" = "$TARGET" ] && break
+done
+echo "--------------------------------"
+echo "통과 ${PASS}개, 실패 ${FAIL}개"
+if [ "$FAIL" -eq 0 ]; then echo "점검 통과: ${TARGET}"; else echo "실패 항목의 조치를 하고 다시 실행한다."; fi
+exit "$FAIL"

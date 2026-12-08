@@ -1,0 +1,10 @@
+# Windows 의 C:\Users\<사용자>\.wslconfig 로 저장한다 (확장자 없음).
+# 저장 후 PowerShell 에서 wsl --shutdown, 다시 Ubuntu 실행.
+[wsl2]
+# PC 메모리의 절반 정도. 16 GB PC -> 8GB, 32 GB PC -> 16GB
+memory=8GB
+# 물리 코어 수 이하. 4 이상 권장
+processors=4
+swap=8GB
+# WSLg(리눅스 GUI 표시) 사용
+guiApplications=true
