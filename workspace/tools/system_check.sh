@@ -14,6 +14,7 @@
 #   bash tools/system_check.sh s11      ~11회차 (실무 예제 1 리포트, 태그 M1)
 #   bash tools/system_check.sh s12      ~12회차 (Fleet Manager, 관제 API)
 #   bash tools/system_check.sh s13      ~13회차 (AI Agent, 평가 세트)
+#   bash tools/system_check.sh s14      ~14회차 (KPI 리포트, E2E 지연, 태그 M2)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -388,8 +389,29 @@ check_s13() {
   fi
 }
 
+# ---------------------------------------------------------------- 14회차
+check_s14() {
+  echo "[s14] 실무 예제 2: 자연어 지시 AMR 플릿"
+  local exe
+  for exe in event_bridge e2e_run; do
+    has_exe amr_agent "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_agent/setup.py 확인"
+  done
+  has_exe amr_eval kpi_report && ok "실행 파일 kpi_report" || ng "kpi_report 없음" "amr_eval/setup.py 확인"
+  run_pytest amr_eval
+  [ -f "$HOME/results/kpi_e2e.csv" ] && ok "E2E 지연 기록 ~/results/kpi_e2e.csv" || ng "E2E 지연 기록 없음" "ros2 run amr_agent e2e_run --label m2"
+  if [ -f "$HOME/results/kpi_report.md" ]; then
+    local miss
+    miss=$(grep -c "측정 안 함" "$HOME/results/kpi_report.md")
+    [ "$miss" -eq 0 ] && ok "KPI 리포트 ~/results/kpi_report.md (모든 KPI 측정)" \
+      || ng "KPI 리포트에 측정 안 한 항목 ${miss}개" "리포트의 '근거 기록' 열을 보고 해당 회차 측정 실습을 한 뒤 kpi_report 다시 실행"
+  else
+    ng "KPI 리포트 없음" "ros2 run amr_eval kpi_report"
+  fi
+  git -C "$WS" rev-parse -q --verify refs/tags/M2 >/dev/null && ok "git 태그 M2" || ng "git 태그 M2 없음" "git tag M2"
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13)
+STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

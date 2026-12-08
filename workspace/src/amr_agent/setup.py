@@ -25,6 +25,8 @@ setup(
             'agent_cli = amr_agent.agent_cli:main',
             'agent_node = amr_agent.agent_node:main',
             'agent_eval = amr_agent.evaluate:main',
+            'event_bridge = amr_agent.event_bridge:main',
+            'e2e_run = amr_agent.e2e_run:main',
         ],
     },
 )

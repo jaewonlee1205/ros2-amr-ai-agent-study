@@ -26,6 +26,7 @@ setup(
             'map_defects = amr_eval.map_defects:main',
             'odom_drift = amr_eval.odom_drift:main',
             'mission_report = amr_eval.mission_report:main',
+            'kpi_report = amr_eval.kpi_report:main',
         ],
     },
 )
