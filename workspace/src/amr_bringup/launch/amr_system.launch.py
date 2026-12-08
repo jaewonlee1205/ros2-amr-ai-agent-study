@@ -1,6 +1,7 @@
 """AMR 시스템 통합 실행. 회차가 진행되며 실행 옵션이 늘어난다.
 
 7회차: 시뮬레이션 + Nav2 (+ 배터리) + RViz
+9회차: monitors (센서 상태·위치 추정 감시)
 ros2 launch amr_bringup amr_system.launch.py
 ros2 launch amr_bringup amr_system.launch.py camera:=none gui:=false rviz:=true
 
@@ -14,6 +15,7 @@ ros2 launch amr_bringup amr_system.launch.py camera:=none gui:=false rviz:=true
   params   Nav2 파라미터    기본 amr_bringup/config/nav2_params.yaml
   battery  true|false     배터리 시뮬레이터·감시
   rviz     true|false
+  monitors true|false     센서 상태 감시(sensor_health) + 위치 추정 감시(loc_monitor) (9회차)
 """
 import os
 
@@ -46,6 +48,7 @@ def generate_launch_description():
         DeclareLaunchArgument('params', default_value=os.path.join(bringup, 'config', 'nav2_params.yaml')),
         DeclareLaunchArgument('battery', default_value='true'),
         DeclareLaunchArgument('rviz', default_value='true'),
+        DeclareLaunchArgument('monitors', default_value='false'),
 
         include(os.path.join(bringup, 'launch', 'warehouse_sim.launch.py'),
                 {'gui': lc('gui'), 'camera': lc('camera')}, lc('sim')),
@@ -53,6 +56,12 @@ def generate_launch_description():
                 {'map': lc('map'), 'params_file': lc('params'), 'use_sim_time': 'true', 'slam': lc('slam'),
                  'autostart': 'true', 'use_composition': 'False'}, lc('nav')),
         include(os.path.join(mission, 'launch', 'battery.launch.py'), {'use_sim_time': 'true'}, lc('battery')),
+        Node(package='amr_safety', executable='sensor_health', name='sensor_health', output='log',
+             parameters=[{'use_sim_time': True,
+                          'config_file': os.path.join(bringup, 'config', 'sensor_health.yaml')}],
+             condition=IfCondition(lc('monitors'))),
+        Node(package='amr_nav', executable='loc_monitor', name='loc_monitor', output='screen',
+             parameters=[{'use_sim_time': True}], condition=IfCondition(lc('monitors'))),
         Node(package='rviz2', executable='rviz2', name='rviz2', output='log',
              arguments=['-d', os.path.join(nav2, 'rviz', 'nav2_default_view.rviz')],
              parameters=[{'use_sim_time': True}], condition=IfCondition(lc('rviz'))),

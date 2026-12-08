@@ -23,6 +23,8 @@ setup(
             'patrol = amr_nav.patrol:main',
             'check_places = amr_nav.check_places:main',
             'loc_monitor = amr_nav.loc_monitor:main',
+            'benchmark = amr_nav.benchmark:main',
+            'bench_report = amr_nav.bench_report:main',
         ],
     },
 )

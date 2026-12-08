@@ -9,6 +9,7 @@
 #   bash tools/system_check.sh s06      ~6회차 (창고 월드, 창고 지도)
 #   bash tools/system_check.sh s07      ~7회차 (Nav2 설정, 장소, 위치 추정 오차. Nav2 실행 중이면 상태도 점검)
 #   bash tools/system_check.sh s08      ~8회차 (C++ A* 라이브러리·플러그인, 오프라인 계획 시험)
+#   bash tools/system_check.sh s09      ~9회차 (벤치마크 기록, 튜닝 설정, 장애 기록 도구)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -290,8 +291,29 @@ check_s08() {
   fi
 }
 
+# ---------------------------------------------------------------- 9회차
+check_s09() {
+  echo "[s09] 주행 튜닝과 성능 평가"
+  local exe f n
+  for exe in benchmark bench_report; do
+    has_exe amr_nav "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_nav/setup.py 의 entry_points 확인"
+  done
+  run_pytest amr_nav
+  for f in nav2_params_tuned.yaml nav2_params_rpp.yaml; do
+    [ -f "$(share amr_bringup)/config/$f" ] && ok "amr_bringup/config/$f" || ng "$f 없음" "파일 복사 후 빌드"
+  done
+  [ -f "$WS/tools/incident_snapshot.sh" ] && ok "tools/incident_snapshot.sh" || ng "incident_snapshot.sh 없음" "참조 소스에서 복사"
+  if [ -f "$HOME/results/kpi_nav.csv" ]; then
+    n=$(python3 -c "import csv,sys; print(len({r['label'] for r in csv.DictReader(open(sys.argv[1]))}))" "$HOME/results/kpi_nav.csv")
+    [ "${n:-0}" -ge 2 ] && ok "벤치마크 기록 ~/results/kpi_nav.csv (조건 ${n}개)" \
+      || ng "벤치마크 조건이 ${n}개" "실습 9 의 조건 비교 (label 을 바꿔 2개 이상)"
+  else
+    ng "벤치마크 기록 없음" "ros2 run amr_nav benchmark --label ..."
+  fi
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03 s04 s05 s06 s07 s08)
+STAGES=(s01 s02 s03 s04 s05 s06 s07 s08 s09)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2

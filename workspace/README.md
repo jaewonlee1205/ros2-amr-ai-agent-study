@@ -7,7 +7,7 @@
 | 폴더 | 내용 |
 |---|---|
 | `setup/` | 설치 스크립트 (ROS 2 Jazzy, 과정 패키지, 셸 설정, Gazebo 모델 오프라인 캐시) |
-| `tools/` | `system_check.sh` (회차별 통합 점검), `nav2_check.sh` (Nav2 실행 상태 점검, 7회차~), `catchup.sh` (참조 소스의 회차 시점 코드 가져오기), `ros_env_check.sh` (통신 환경 진단, 1회차), `sim_ctl.sh` (시뮬레이션 상황 주입, 3회차~), `make_bad_map.py` (학습용 결함 지도, 4회차) |
+| `tools/` | `system_check.sh` (회차별 통합 점검), `nav2_check.sh` (Nav2 실행 상태 점검, 7회차~), `catchup.sh` (참조 소스의 회차 시점 코드 가져오기), `ros_env_check.sh` (통신 환경 진단, 1회차), `sim_ctl.sh` (시뮬레이션 상황 주입, 3회차~), `make_bad_map.py` (학습용 결함 지도, 4회차), `incident_snapshot.sh` (장애 기록, 9회차~) |
 | `docs/` | 시스템 구조와 인터페이스 계약 |
 | `src/` | ROS 2 패키지 |
 
