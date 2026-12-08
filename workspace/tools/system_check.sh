@@ -4,6 +4,7 @@
 #   bash tools/system_check.sh s01      1회차 점검 (환경)
 #   bash tools/system_check.sh s02      1~2회차 점검 (환경 + 인터페이스·배터리 노드)
 #   bash tools/system_check.sh s03      1~3회차 점검 (시뮬레이터가 실행 중이어야 함)
+#   bash tools/system_check.sh s04      ~4회차 (KPI 도구, SLAM 지도, 지도 IoU 기록)
 #
 # 시뮬레이터가 꺼져 있어도 되는 단계(s04~)에서는 s03 의 실행 중 점검을 건너뛴다.
 #
@@ -143,8 +144,32 @@ check_s03() {
   fi
 }
 
+# ---------------------------------------------------------------- 4회차
+check_s04() {
+  echo "[s04] LiDAR SLAM 과 지도 품질"
+  has_pkg amr_eval && ok "패키지 amr_eval" || { ng "amr_eval 없음" "cb (빌드) 후 source"; return; }
+  local exe
+  for exe in map_stats map_iou map_defects; do
+    has_exe amr_eval "$exe" && ok "실행 파일 $exe" || ng "실행 파일 $exe 없음" "amr_eval/setup.py 의 entry_points 확인"
+  done
+  run_pytest amr_eval
+  [ -f "$(share amr_bringup)/config/slam_params.yaml" ] && ok "SLAM 설정 slam_params.yaml" \
+    || ng "slam_params.yaml 없음" "amr_bringup/config/ 에 복사하고 CMakeLists.txt 의 install 에 config 추가"
+  [ -f "$HOME/amr_data/maps/tb3_world_gt.yaml" ] && ok "Ground Truth 지도 ~/amr_data/maps/tb3_world_gt.yaml" \
+    || ng "GT 지도 없음" "대체 자료(amr_data)를 홈 폴더에 푼다 (1회차 실습 1-5)"
+  [ -f "$HOME/maps/tb3_world.yaml" ] && ok "SLAM 지도 ~/maps/tb3_world.yaml" \
+    || ng "SLAM 지도 없음" "실습 4-4 의 map_saver_cli 실행"
+  if [ -f "$HOME/results/kpi_map_iou.csv" ]; then
+    ok "KPI 기록 ~/results/kpi_map_iou.csv (마지막 IoU $(csv_last "$HOME/results/kpi_map_iou.csv" iou))"
+  else
+    ng "지도 IoU 기록 없음" "실습 4-7 의 ros2 run amr_eval map_iou 실행"
+  fi
+  [ -f "$HOME/results/kpi_map_defects.csv" ] && ok "지도 결함 기록 (마지막 판정 $(csv_last "$HOME/results/kpi_map_defects.csv" result))" \
+    || ng "지도 결함 기록 없음" "지도 결함 검사 실습의 ros2 run amr_eval map_defects 실행"
+}
+
 # ---------------------------------------------------------------- 실행부
-STAGES=(s01 s02 s03)
+STAGES=(s01 s02 s03 s04)
 TARGET=${1:-s01}
 if [[ ! " ${STAGES[*]} " =~ " ${TARGET} " ]]; then
   echo "사용법: $0 {${STAGES[*]}}"; exit 2
