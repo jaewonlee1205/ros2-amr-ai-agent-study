@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>부록 A 설치와 문제 해결 | AMR AI Agent 학습 기록</title>
+<title>부록 A 설치와 문제 해결 | AMR AI Agent 개인 프로젝트</title>
 <style>:root{--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;--bg:#ffffff;--soft:#f8fafc;--blue:#2563eb;--code:#0f172a}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -66,7 +66,7 @@ button.copy:hover{opacity:1}
 @media print{header.top,nav.side,button.copy,.pager{display:none}.layout{display:block}main{padding:0}div.codehilite pre{white-space:pre-wrap;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a}.codehilite *{color:#0f172a!important}h2{break-before:page}}
 </style></head>
 <body>
-<header class="top"><a href="index.html" class="home">AMR AI Agent 학습 기록</a><span class="kicker">부록 A</span></header>
+<header class="top"><a href="index.html" class="home">AMR AI Agent 개인 프로젝트</a><span class="kicker">부록 A</span></header>
 <div class="layout">
 <nav class="side"><div class="side-title">목차</div><div class="toc">
 <ul>
@@ -87,7 +87,7 @@ button.copy:hover{opacity:1}
 </nav>
 <main>
 <h1><span class="kicker-big">부록 A</span>설치와 문제 해결</h1>
-<p>이 부록은 설치 단계에서 막히는 경우와, 과정 중 반복해서 쓰는 환경 관련 조치를 모았다. 각 회차의 "자주 발생하는 문제" 표에서 이 부록의 항목 번호를 가리킨다.</p>
+<p>이 부록은 설치 단계에서 막히는 경우와, 작업 중 반복해서 쓰는 환경 관련 조치를 모았다. 각 단계의 "자주 발생하는 문제" 표에서 이 부록의 항목 번호를 가리킨다.</p>
 <h2 id="a-1-bios">A-1 BIOS 가상화 켜기</h2>
 <p>WSL2 는 CPU 의 가상화 기능을 쓴다. 꺼져 있으면 <code>wsl --install</code> 이 <code>0x80370102</code> 또는 "가상 머신 플랫폼을 사용할 수 없음" 오류로 끝난다.</p>
 <table>
@@ -373,7 +373,7 @@ make_model<span class="w"> </span><span class="s2">"sun"</span><span class="w"> 
 </tr>
 </tbody>
 </table>
-<p>1회차에서 복사한 진단 도구로 원인을 먼저 좁힌다. 증상이 있는 터미널과 정상인 터미널에서 차례로 <code>bash ~/amr_ws/tools/ros_env_check.sh --live</code> 를 실행해 결과를 비교한다.</p>
+<p>Phase 01에서 복사한 진단 도구로 원인을 먼저 좁힌다. 증상이 있는 터미널과 정상인 터미널에서 차례로 <code>bash ~/amr_ws/tools/ros_env_check.sh --live</code> 를 실행해 결과를 비교한다.</p>
 <h2 id="a-7">A-7 빌드 문제</h2>
 <table>
 <thead>
@@ -419,7 +419,7 @@ colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<spa
 </code></pre></div>
 
 <h2 id="a-8-ubuntu-2404-pc">A-8 Ubuntu 24.04 를 직접 설치한 PC</h2>
-<p>WSL2 대신 Ubuntu 24.04 를 직접 설치한(또는 듀얼 부팅) PC 도 같은 교재로 진행할 수 있다.</p>
+<p>WSL2 대신 Ubuntu 24.04 를 직접 설치한(또는 듀얼 부팅) PC 도 같은 문서로 진행할 수 있다.</p>
 <table>
 <thead>
 <tr>
@@ -429,11 +429,11 @@ colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<spa
 </thead>
 <tbody>
 <tr>
-<td>실습 1-1, 1-2</td>
+<td>구현 1-1, 1-2</td>
 <td>건너뛴다</td>
 </tr>
 <tr>
-<td>실습 1-3</td>
+<td>구현 1-3</td>
 <td>압축 파일 위치만 다르다 (<code>~/Downloads/amr_ws_ref.zip</code>)</td>
 </tr>
 <tr>
@@ -490,9 +490,9 @@ colcon<span class="w"> </span>build<span class="w"> </span>--symlink-install<spa
 <span class="n">wsl</span> <span class="p">-</span><span class="n">-install</span> <span class="n">-d</span> <span class="n">Ubuntu</span><span class="p">-</span><span class="n">24</span><span class="p">.</span><span class="n">04</span>
 </code></pre></div>
 
-<p>1회차 실습 1-2 부터 다시 진행하고, 백업은 <code>tar xzf</code> 로 풀어 되돌린다.</p>
+<p>Phase 01 구현 1-2 부터 다시 진행하고, 백업은 <code>tar xzf</code> 로 풀어 되돌린다.</p>
 <h2 id="a-11_1">A-11 현업 장애 빠른 진단표</h2>
-<p>증상별로 가장 먼저 실행할 명령이다. 괄호는 그 도구를 만든 회차다.</p>
+<p>증상별로 가장 먼저 실행할 명령이다. 괄호는 그 도구를 만든 Phase다.</p>
 <table>
 <thead>
 <tr>
@@ -565,7 +565,7 @@ git<span class="w"> </span>-C<span class="w"> </span>~/amr_ws<span class="w"> </
 </code></pre></div>
 
 <p>오류가 난 터미널의 <strong>첫 번째 오류 줄부터</strong> 복사한다. 마지막 몇 줄만으로는 원인을 알기 어렵다.</p>
-<div class="pager"><a href="s14.html">이전: 14회차</a><span></span></div>
+<div class="pager"><a href="s14.html">이전: Phase 14</a><span></span></div>
 </main></div>
 <script>
 document.querySelectorAll('div.codehilite').forEach(function (b) {
